@@ -51,7 +51,9 @@ export default function App() {
             <img src="/logo.png" alt={t("name")} className="size-12" />
             <div className="space-y-1">
               <p className="text-base font-semibold">{t("readyTitle")}</p>
-              <p className="text-muted-foreground text-xs">{t("tagline")}</p>
+              <p className="text-muted-foreground text-xs">
+                {t("tagline", { version: __APP_VERSION__ })}
+              </p>
             </div>
             <form onSubmit={handleGreet} className="flex w-full max-w-xs items-center gap-2">
               <Input

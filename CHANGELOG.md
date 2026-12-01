@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.1
+
+### Changed
+
+- Home screen shows the running app version in the tagline.
+
 ## 0.1.0
 
 Initial Kumix Tauri template release.

@@ -7,7 +7,7 @@
       "system": "System"
     },
     "readyTitle": "Ready to build",
-    "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui",
+    "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui · v{version}",
     "namePlaceholder": "Enter your name...",
     "nameLabel": "Your name",
     "greet": "Greet",
