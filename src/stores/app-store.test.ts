@@ -59,7 +59,7 @@ describe("app-store updater invariants", () => {
   beforeEach(async () => {
     isTauriVal = false;
     checkImpl = async () => null;
-    relaunchImpl = async () => {};
+    relaunchImpl = async () => { };
     useStore.setState({
       settingsOpen: false,
       updateAvailable: null,
