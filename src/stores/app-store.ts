@@ -3,8 +3,11 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { isValidTheme } from "@/hooks/use-theme";
 import { isTauri } from "@/lib/tauri";
 import type { AppSettings, Locale } from "@/types";
+
+export const STORAGE_KEY = "kumix-tauri-store";
 
 export interface AppState {
   settings: AppSettings;
@@ -34,6 +37,10 @@ let stagedUpdate: Update | null = null;
 let stagedDownloaded = false;
 let updaterInFlight = false;
 
+export function isValidLocale(value: unknown): value is Locale {
+  return value === "en" || value === "id";
+}
+
 export function detectLocale(): Locale {
   if (typeof navigator === "undefined" || !navigator.language) return "en";
   return navigator.language.toLowerCase().startsWith("id") ? "id" : "en";
@@ -42,8 +49,11 @@ export function detectLocale(): Locale {
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: "system",
   locale: detectLocale(),
-  autoDownload: true,
 };
+
+function formatError(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 async function ensureDownloaded(set: (partial: Partial<AppState>) => void): Promise<Update | null> {
   let update = stagedUpdate;
@@ -114,7 +124,7 @@ export const useStore = create<AppState>()(
           await ensureDownloaded(set);
         } catch (e) {
           if (!stagedDownloaded) stagedUpdate = null;
-          set({ updateProgress: null, updateError: `Update failed: ${String(e)}` });
+          set({ updateProgress: null, updateError: formatError(e) });
         } finally {
           updaterInFlight = false;
         }
@@ -131,21 +141,29 @@ export const useStore = create<AppState>()(
           await relaunch();
         } catch (e) {
           if (!stagedDownloaded) stagedUpdate = null;
-          set({ updateProgress: null, updateError: `Update failed: ${String(e)}` });
+          set({ updateProgress: null, updateError: formatError(e) });
         } finally {
           updaterInFlight = false;
         }
       },
     }),
     {
-      name: "kumix-tauri-store",
+      name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ settings: state.settings }),
-      // Deep-merge settings so keys added in newer versions keep their defaults
-      // instead of becoming `undefined` for users with older persisted state.
+      // Deep-merge + validate settings so newer keys keep defaults and unknown
+      // persisted values (e.g. removed locales/themes) cannot crash IntlProvider.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;
-        return { ...current, ...p, settings: { ...current.settings, ...p.settings } };
+        const raw = (p.settings ?? {}) as Partial<Record<keyof AppSettings, unknown>>;
+        return {
+          ...current,
+          ...p,
+          settings: {
+            theme: isValidTheme(raw.theme) ? raw.theme : current.settings.theme,
+            locale: isValidLocale(raw.locale) ? raw.locale : current.settings.locale,
+          },
+        };
       },
     },
   ),

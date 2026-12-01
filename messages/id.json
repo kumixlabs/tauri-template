@@ -9,14 +9,20 @@
     "readyTitle": "Siap dibangun",
     "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui",
     "namePlaceholder": "Masukkan nama Anda...",
+    "nameLabel": "Nama Anda",
     "greet": "Sapa",
     "commandFailed": "Perintah gagal: {error}",
     "shortcutHint": "Tekan <kbd>Ctrl+,</kbd> untuk membuka Pengaturan."
   },
+  "ErrorBoundary": {
+    "title": "Terjadi kesalahan",
+    "description": "Terjadi galat tak terduga pada antarmuka. Memuat ulang aplikasi biasanya mengatasi masalah ini.",
+    "reload": "Muat ulang"
+  },
   "Header": {
     "settings": "Pengaturan",
     "settingsTooltip": "Pengaturan (Ctrl+,)",
-    "restartToUpdate": "Mulai ulang",
+    "restartToUpdate": "Mulai ulang untuk memperbarui",
     "restartToUpdateTooltip": "Pasang v{version} lalu mulai ulang"
   },
   "Settings": {
@@ -28,14 +34,13 @@
     "appearance": "Tampilan",
     "appearanceHint": "Pilih skema warna antarmuka",
     "updates": "Aplikasi & Pembaruan",
-    "autoDownload": "Unduh pembaruan otomatis",
-    "autoDownloadHint": "Unduh pembaruan di latar belakang; klik Mulai ulang di header untuk memasang",
     "appVersion": "Kumix Tauri v{version}",
     "checkingUpdates": "Memeriksa rilis terbaru...",
     "downloadingUpdate": "Mengunduh pembaruan — {received}",
     "downloadingUpdateWithTotal": "Mengunduh pembaruan — {received} / {total}",
     "restartToInstall": "v{version} selesai diunduh — klik Mulai ulang di header untuk memasang",
     "updateAvailable": "Pembaruan tersedia: v{version}",
+    "updateFailed": "Pembaruan gagal: {error}",
     "upToDateStatus": "Anda sudah menggunakan versi terbaru",
     "checkGitHubHint": "Periksa pembaruan di GitHub Releases",
     "restartToUpdate": "Mulai ulang untuk memperbarui",

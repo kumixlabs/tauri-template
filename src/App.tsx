@@ -24,7 +24,6 @@ export default function App() {
   // Silent update check once per launch; auto-downloads in the background and waits
   // for a manual user click on "Restart to update" in the header before installing.
   useEffect(() => {
-    if (!useStore.getState().settings.autoDownload) return;
     void useStore
       .getState()
       .checkForUpdates()
@@ -59,6 +58,7 @@ export default function App() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("namePlaceholder")}
+                aria-label={t("nameLabel")}
               />
               <Button type="submit" size="sm">
                 {t("greet")}

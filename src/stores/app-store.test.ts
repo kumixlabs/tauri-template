@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import type { DownloadEvent } from "@tauri-apps/plugin-updater";
 
 import type { AppState } from "@/stores/app-store";
@@ -59,7 +60,7 @@ describe("app-store updater invariants", () => {
   beforeEach(async () => {
     isTauriVal = false;
     checkImpl = async () => null;
-    relaunchImpl = async () => { };
+    relaunchImpl = async () => {};
     useStore.setState({
       settingsOpen: false,
       updateAvailable: null,
@@ -73,13 +74,18 @@ describe("app-store updater invariants", () => {
     isTauriVal = false;
   });
 
-  it("deep-merges settings so new keys keep their defaults for older persisted state", () => {
+  it("deep-merges settings and guards invalid persisted locale or theme values", () => {
     const merge = useStore.persist.getOptions().merge!;
     const older = { settings: { theme: "dark" } } as unknown as Partial<AppState>;
     expect(merge(older, useStore.getState()).settings).toEqual({
       ...DEFAULT_SETTINGS,
       theme: "dark",
     });
+
+    const invalid = {
+      settings: { theme: "neon", locale: "fr" },
+    } as unknown as Partial<AppState>;
+    expect(merge(invalid, useStore.getState()).settings).toEqual(DEFAULT_SETTINGS);
   });
 
   it("does nothing outside Tauri", async () => {

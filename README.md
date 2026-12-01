@@ -10,15 +10,15 @@ A production-ready desktop application template built with **Tauri 2**, **React 
   - Built-in plugins: `dialog`, `process`, `updater`, and `single-instance`.
   - Release optimization profile (`lto = true`, `opt-level = "s"`, `strip = true`) and Windows subsystem flag.
 - **Modern Frontend (`src/`)**
-  - **React 19 + TypeScript** with split project references (`tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.test.json`).
-  - **`@kumix/ui` + `@kumix/utils`** with `@kumix/ui/motion` controls (`Switch`, `MorphSelect`, `Tooltip`), `ToastContainer`, and `ConfirmDialog`.
+  - **React 19 + TypeScript** with split project references (`tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.test.json`), pre-mount theme sync (zero light-mode flash), and root `ErrorBoundary`.
+  - **`@kumix/ui` + `@kumix/utils`** with `@kumix/ui/motion` controls (`MorphSelect`, `Tooltip`), `ToastContainer`, and `ConfirmDialog`.
   - **Geist Variable** font + semantic theme tokens (`light`, `dark`, `system`) + non-rubber-banding full-window shell CSS.
   - **Multi-language (i18n)** via `use-intl` (`messages/en.json`, `messages/id.json`) with OS locale auto-detection, `<html lang>` sync, and key/ICU parity tests (`src/lib/locale-parity.test.ts`).
-  - **Zustand Store (`src/stores/app-store.ts`)** with persisted settings, deep-merge migration safety, and Windows-safe background auto-download updater (`check()` → background `download()` → manual user click on **Restart to update** in Header → `install()` → `relaunch()`).
+  - **Zustand Store (`src/stores/app-store.ts`)** with persisted settings, validated deep-merge migration safety, and Windows-safe background auto-download updater (`check()` → background `download()` → manual user click on **Restart to update** in Header → `install()` → `relaunch()`).
   - **Settings Dialog (`src/components/settings/settings-dialog.tsx`)** with Language (`English` / `Indonesia`), Appearance, Application & Updates, and Reset to defaults.
 - **Tooling & CI/CD**
-  - **Biome** (`@kumix/biome-config/base`), **Bun** test runner, and **Cargo** tests.
-  - GitHub Actions workflows for PR/main checks (`.github/workflows/lint.yml`) and multi-platform signed releases (`.github/workflows/release.yml` for Windows NSIS + portable `.exe`, macOS Universal/arm64/x64 `.dmg`, Linux `.AppImage` + `.deb`).
+  - **Biome** (`@kumix/biome-config/base`), **Bun** test runner (including locale parity & manifest version sync tests), and **Cargo** tests.
+  - GitHub Actions workflows for PR/main checks (`.github/workflows/lint.yml`) and multi-platform signed releases (`.github/workflows/release.yml` for Windows NSIS + portable `.exe`, macOS arm64 + x86_64 `.dmg`, Linux `.AppImage` + `.deb`).
 
 ## Prerequisites
 
@@ -53,9 +53,21 @@ bun tauri build      # Full desktop production build
 
 ## Customizing for a New App
 
-When creating a new app from this template, update these places:
+Run the setup script to rename app identity, bundle identifier, repository URLs, and store key automatically:
 
-1. **App identity & version** (keep versions synced across all three files):
+```bash
+bun run setup
+```
+
+Or pass flags directly:
+
+```bash
+bun run setup --name "My App" --id com.example.myapp --repo https://github.com/org/myapp
+```
+
+Manual checklist (all automated by `bun run setup` except icons and keys):
+
+1. **App identity & version** (keep versions synced across all three files — enforced by `src/lib/version-sync.test.ts`):
    - `package.json`: `name`, `description`, `version`, `homepage`, `repository`, `bugs`
    - `src-tauri/tauri.conf.json`: `productName`, `version`, `identifier`, `app.windows[0].title`, `plugins.updater.endpoints`
    - `src-tauri/Cargo.toml`: `package.name`, `package.version`, `package.description`, `package.repository`, `lib.name`
@@ -63,7 +75,8 @@ When creating a new app from this template, update these places:
    - `src-tauri/src/lib.rs`: `greet` text and tests
    - `index.html`: `<title>`
    - `messages/en.json` & `messages/id.json`: `App.name`, `Settings.appVersion`
-   - `src/stores/app-store.ts`: `persist` `name` key (e.g., `"<app>-store"`)
+   - `src/lib/tauri.ts`: browser preview fallback greeting
+   - `src/stores/app-store.ts`: `STORAGE_KEY` (e.g., `"<app>-store"`)
 2. **Icons**: Replace `public/logo.png` and `public/favicon.png`, and regenerate Tauri icons with `bun tauri icon path/to/icon.png`.
 3. **Updater signing key**:
 

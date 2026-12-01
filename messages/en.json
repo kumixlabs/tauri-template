@@ -9,9 +9,15 @@
     "readyTitle": "Ready to build",
     "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui",
     "namePlaceholder": "Enter your name...",
+    "nameLabel": "Your name",
     "greet": "Greet",
     "commandFailed": "Command failed: {error}",
     "shortcutHint": "Press <kbd>Ctrl+,</kbd> to open Settings."
+  },
+  "ErrorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred in the interface. Reloading the app usually resolves this.",
+    "reload": "Reload app"
   },
   "Header": {
     "settings": "Settings",
@@ -28,14 +34,13 @@
     "appearance": "Appearance",
     "appearanceHint": "Choose interface color scheme",
     "updates": "Application & Updates",
-    "autoDownload": "Auto-download updates",
-    "autoDownloadHint": "Download updates in the background; click Restart in the header to install",
     "appVersion": "Kumix Tauri v{version}",
     "checkingUpdates": "Checking for new releases...",
     "downloadingUpdate": "Downloading update — {received}",
     "downloadingUpdateWithTotal": "Downloading update — {received} / {total}",
     "restartToInstall": "v{version} downloaded — click Restart in the header to install",
     "updateAvailable": "Update available: v{version}",
+    "updateFailed": "Update failed: {error}",
     "upToDateStatus": "You're on the latest version",
     "checkGitHubHint": "Check GitHub Releases for updates",
     "restartToUpdate": "Restart to update",

@@ -10,6 +10,13 @@
 /* Brand color: override the theme token for both modes, e.g.
 :root { --primary: oklch(0.605 0.177 272.079); }
 .dark { --primary: oklch(0.718 0.122 275.102); } */
+:root {
+  --primary: oklch(0.588 0.214 258);
+}
+
+.dark {
+  --primary: oklch(0.738 0.148 255);
+}
 
 /* Root fills the window; scroll lives in the inner containers only, so
    touchpad scrolling never rubber-bands the app shell. */

@@ -18,6 +18,7 @@
     "format:check": "biome check",
     "types:check": "tsc -b",
     "test": "bun test",
+    "setup": "bun scripts/setup.ts",
     "tauri": "tauri",
     "bump": "bumpp"
   },

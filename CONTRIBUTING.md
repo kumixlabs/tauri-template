@@ -63,7 +63,7 @@ Releases are automated via GitHub Actions (`.github/workflows/release.yml`):
 
 1. Bump version in **all three files** (kept in sync): `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`. Update `CHANGELOG.md`.
 2. Commit, tag `vX.Y.Z`, and push. CI builds Windows (NSIS + portable), macOS (DMG Apple Silicon + Intel), and Linux (AppImage + deb), signs updater artifacts, and publishes the GitHub Release.
-3. Users on older versions receive updates via the built-in auto-updater.
+3. Users on older versions receive updates via the built-in updater (automatic background download with manual restart confirmation).
 
 ## Security
 

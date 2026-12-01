@@ -50,7 +50,11 @@ function emptyPaths(value: unknown, prefix = ""): string[] {
   );
 }
 
-function leafMap(value: unknown, prefix = "", out = new Map<string, string>()): Map<string, string> {
+function leafMap(
+  value: unknown,
+  prefix = "",
+  out = new Map<string, string>(),
+): Map<string, string> {
   if (typeof value !== "object" || value === null) {
     out.set(prefix, String(value));
   } else {

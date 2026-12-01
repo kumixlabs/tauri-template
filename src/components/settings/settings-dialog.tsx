@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, Download, Loader2, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { useTranslations } from "use-intl";
 
 import { ConfirmDialog } from "@kumix/ui/custom/confirm-dialog";
@@ -11,7 +11,6 @@ import {
   MorphSelectTrigger,
   MorphSelectValue,
 } from "@kumix/ui/motion/select-morph";
-import { Switch } from "@kumix/ui/motion/switch";
 import { Button } from "@kumix/ui/ui/button";
 import {
   Dialog,
@@ -102,17 +101,6 @@ export function SettingsDialog() {
 
             <section className="space-y-2">
               <h3 className="text-sm font-semibold">{t("updates")}</h3>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm">{t("autoDownload")}</p>
-                  <p className="text-muted-foreground text-xs">{t("autoDownloadHint")}</p>
-                </div>
-                <Switch
-                  ariaLabel={t("autoDownload")}
-                  checked={settings.autoDownload}
-                  onCheckedChange={(v) => updateSettings({ autoDownload: v })}
-                />
-              </div>
               <UpdateCheckerRow />
             </section>
 
@@ -174,26 +162,27 @@ function UpdateCheckerRow() {
     status === "checking"
       ? t("checkingUpdates")
       : (checkError ??
-        updateError ??
-        (updateProgress
-          ? updateProgress.total
-            ? t("downloadingUpdateWithTotal", {
-                received: formatBytes(updateProgress.received),
-                total: formatBytes(updateProgress.total),
-              })
-            : t("downloadingUpdate", { received: formatBytes(updateProgress.received) })
-          : updatePendingRestart && updateAvailable
-            ? t("restartToInstall", { version: updateAvailable })
-            : updateAvailable
-              ? t("updateAvailable", { version: updateAvailable })
-              : status === "latest"
-                ? t("upToDateStatus")
-                : t("checkGitHubHint")));
+        (updateError
+          ? t("updateFailed", { error: updateError })
+          : updateProgress
+            ? updateProgress.total
+              ? t("downloadingUpdateWithTotal", {
+                  received: formatBytes(updateProgress.received),
+                  total: formatBytes(updateProgress.total),
+                })
+              : t("downloadingUpdate", { received: formatBytes(updateProgress.received) })
+            : updatePendingRestart && updateAvailable
+              ? t("restartToInstall", { version: updateAvailable })
+              : updateAvailable
+                ? t("updateAvailable", { version: updateAvailable })
+                : status === "latest"
+                  ? t("upToDateStatus")
+                  : t("checkGitHubHint")));
 
   return (
     <div className="flex items-center justify-between gap-4 py-1">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="bg-muted/60 flex size-8 shrink-0 items-center justify-center rounded-lg">
+        <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
           <Sparkles className="text-muted-foreground size-4" />
         </div>
         <div className="min-w-0">
@@ -205,8 +194,8 @@ function UpdateCheckerRow() {
         {updateAvailable && !busy ? (
           updatePendingRestart ? (
             <Button size="sm" onClick={() => void installUpdate()} className="gap-1.5">
-              <RotateCcw className="size-3.5" />
               {t("restartToUpdate")}
+              <ArrowRight className="size-3.5" />
             </Button>
           ) : (
             <Button size="sm" onClick={() => void downloadUpdate()} className="gap-1.5">

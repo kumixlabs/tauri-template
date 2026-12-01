@@ -18,7 +18,7 @@
         "width": 960,
         "height": 680,
         "minWidth": 640,
-        "minHeight": 480,
+        "minHeight": 580,
         "center": true,
         "resizable": true
       }
@@ -48,7 +48,7 @@
       "endpoints": [
         "https://github.com/kumixlabs/tauri-template/releases/latest/download/latest.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMzN0U2MzUxM0Y5MEU1NEUKUldSTzVaQS9VV04rTTluQllSK1ZPMExJY3ZZWnZiU3F6Y0RJaGVRUFJKVXZoM3VqYWlyUUpkL3UK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZERkY4MjZFNkU1QkE0QzIKUldUQ3BGdHVib0wvYmZwRlljNXQwWkQrdGg3ZkUxMklvOEJ2OWY5eFVIeGpTMmxJNG43NW01eW0K"
     }
   }
 }
