@@ -1,0 +1,56 @@
+{
+  "App": {
+    "name": "Kumix Tauri",
+    "mode": {
+      "light": "Terang",
+      "dark": "Gelap",
+      "system": "Sistem"
+    },
+    "readyTitle": "Siap dibangun",
+    "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui",
+    "namePlaceholder": "Masukkan nama Anda...",
+    "greet": "Sapa",
+    "commandFailed": "Perintah gagal: {error}",
+    "shortcutHint": "Tekan <kbd>Ctrl+,</kbd> untuk membuka Pengaturan."
+  },
+  "Header": {
+    "settings": "Pengaturan",
+    "settingsTooltip": "Pengaturan (Ctrl+,)",
+    "restartToUpdate": "Mulai ulang",
+    "restartToUpdateTooltip": "Pasang v{version} lalu mulai ulang"
+  },
+  "Settings": {
+    "title": "Pengaturan",
+    "description": "Tampilan, bahasa, dan pembaruan aplikasi.",
+    "general": "Umum",
+    "language": "Bahasa",
+    "languageHint": "Pilih bahasa antarmuka",
+    "appearance": "Tampilan",
+    "appearanceHint": "Pilih skema warna antarmuka",
+    "updates": "Aplikasi & Pembaruan",
+    "autoDownload": "Unduh pembaruan otomatis",
+    "autoDownloadHint": "Unduh pembaruan di latar belakang; klik Mulai ulang di header untuk memasang",
+    "appVersion": "Kumix Tauri v{version}",
+    "checkingUpdates": "Memeriksa rilis terbaru...",
+    "downloadingUpdate": "Mengunduh pembaruan — {received}",
+    "downloadingUpdateWithTotal": "Mengunduh pembaruan — {received} / {total}",
+    "restartToInstall": "v{version} selesai diunduh — klik Mulai ulang di header untuk memasang",
+    "updateAvailable": "Pembaruan tersedia: v{version}",
+    "upToDateStatus": "Anda sudah menggunakan versi terbaru",
+    "checkGitHubHint": "Periksa pembaruan di GitHub Releases",
+    "restartToUpdate": "Mulai ulang untuk memperbarui",
+    "downloadTo": "Unduh v{version}",
+    "checking": "Memeriksa...",
+    "updating": "Memperbarui...",
+    "upToDate": "Sudah terbaru",
+    "checkUpdates": "Periksa pembaruan",
+    "checkUpdateFailed": "Gagal memeriksa pembaruan",
+    "reset": "Reset ke default",
+    "close": "Tutup",
+    "resetDialogTitle": "Reset Pengaturan",
+    "resetDialogDescription": "Kembalikan semua pengaturan dan ukuran jendela ke nilai awal?",
+    "resetDialogConfirm": "Reset",
+    "resetDialogCancel": "Batal",
+    "resetSuccess": "Pengaturan dikembalikan ke default"
+  }
+}

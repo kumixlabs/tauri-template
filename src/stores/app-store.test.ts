@@ -1,0 +1,181 @@
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import type { DownloadEvent } from "@tauri-apps/plugin-updater";
+
+import type { AppState } from "@/stores/app-store";
+
+// Bun has no localStorage: back the persisted store with an in-memory shim.
+if (!globalThis.localStorage) {
+  const store = new Map<string, string>();
+  Object.defineProperty(globalThis, "localStorage", {
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => void store.set(key, val),
+      removeItem: (key: string) => void store.delete(key),
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
+interface FakeUpdate {
+  available: boolean;
+  version: string;
+  download: (cb?: (e: DownloadEvent) => void) => Promise<void>;
+  install: () => Promise<void>;
+}
+
+let isTauriVal = false;
+let checkImpl: () => Promise<FakeUpdate | null> = async () => null;
+let relaunchImpl = async () => {};
+
+// Must be mocked before the store module is imported.
+mock.module("@tauri-apps/plugin-process", () => ({
+  relaunch: () => relaunchImpl(),
+}));
+
+mock.module("@tauri-apps/plugin-updater", () => ({
+  check: () => checkImpl(),
+}));
+
+mock.module("@/lib/tauri", () => ({
+  isTauri: () => isTauriVal,
+}));
+
+const { DEFAULT_SETTINGS, useStore } = await import("./app-store");
+
+function fakeUpdate(version: string, install: FakeUpdate["install"] = async () => {}) {
+  return {
+    available: true,
+    version,
+    download: async (cb?: (e: DownloadEvent) => void) => {
+      cb?.({ event: "Started", data: { contentLength: 100 } });
+      cb?.({ event: "Progress", data: { chunkLength: 100 } });
+    },
+    install,
+  } satisfies FakeUpdate;
+}
+
+describe("app-store updater invariants", () => {
+  beforeEach(async () => {
+    isTauriVal = false;
+    checkImpl = async () => null;
+    relaunchImpl = async () => {};
+    useStore.setState({
+      settingsOpen: false,
+      updateAvailable: null,
+      updateProgress: null,
+      updatePendingRestart: false,
+      updateError: null,
+    });
+    // A check that finds nothing drops the module-level staged handle.
+    isTauriVal = true;
+    await useStore.getState().checkForUpdates();
+    isTauriVal = false;
+  });
+
+  it("deep-merges settings so new keys keep their defaults for older persisted state", () => {
+    const merge = useStore.persist.getOptions().merge!;
+    const older = { settings: { theme: "dark" } } as unknown as Partial<AppState>;
+    expect(merge(older, useStore.getState()).settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      theme: "dark",
+    });
+  });
+
+  it("does nothing outside Tauri", async () => {
+    expect(await useStore.getState().checkForUpdates()).toBe(false);
+    await useStore.getState().downloadUpdate();
+    await useStore.getState().installUpdate();
+    expect(useStore.getState().updateAvailable).toBeNull();
+    expect(useStore.getState().updatePendingRestart).toBe(false);
+  });
+
+  it("downloads in the background without auto-installing, then installs on explicit click without re-downloading", async () => {
+    isTauriVal = true;
+    const calls = { downloads: 0, installs: 0, relaunches: 0 };
+    const update = fakeUpdate("0.2.0", async () => {
+      calls.installs++;
+    });
+    checkImpl = async () => ({
+      ...update,
+      download: async (cb) => {
+        calls.downloads++;
+        await update.download(cb);
+      },
+    });
+    relaunchImpl = async () => {
+      calls.relaunches++;
+    };
+
+    expect(await useStore.getState().checkForUpdates()).toBe(true);
+    expect(useStore.getState().updateAvailable).toBe("0.2.0");
+
+    await useStore.getState().downloadUpdate();
+    expect(calls).toEqual({ downloads: 1, installs: 0, relaunches: 0 });
+    expect(useStore.getState().updatePendingRestart).toBe(true);
+    expect(useStore.getState().updateProgress).toBeNull();
+
+    // Explicit user click ("Restart to update"). No second download.
+    await useStore.getState().installUpdate();
+    expect(calls).toEqual({ downloads: 1, installs: 1, relaunches: 1 });
+  });
+
+  it("keeps the staged download when install fails, so a retry does not re-download", async () => {
+    isTauriVal = true;
+    let downloads = 0;
+    let fail = true;
+    const update = fakeUpdate("0.2.0", async () => {
+      if (fail) throw new Error("NSIS failed");
+    });
+    checkImpl = async () => ({
+      ...update,
+      download: async (cb) => {
+        downloads++;
+        await update.download(cb);
+      },
+    });
+
+    await useStore.getState().checkForUpdates();
+    await useStore.getState().installUpdate();
+    expect(downloads).toBe(1);
+    expect(useStore.getState().updateError).toContain("NSIS failed");
+    expect(useStore.getState().updateProgress).toBeNull();
+    expect(useStore.getState().updateAvailable).toBe("0.2.0");
+    expect(useStore.getState().updatePendingRestart).toBe(true);
+
+    fail = false;
+    await useStore.getState().installUpdate();
+    expect(downloads).toBe(1);
+    expect(useStore.getState().updateError).toBeNull();
+  });
+
+  it("deduplicates concurrent downloads and installs", async () => {
+    isTauriVal = true;
+    let downloads = 0;
+    let installs = 0;
+    let release!: () => void;
+    checkImpl = async () => ({
+      available: true,
+      version: "0.2.0",
+      download: async () => {
+        downloads++;
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      },
+      install: async () => {
+        installs++;
+      },
+    });
+
+    const first = useStore.getState().downloadUpdate();
+    const second = useStore.getState().installUpdate();
+    await new Promise((r) => setTimeout(r, 10));
+    release();
+    await Promise.all([first, second]);
+
+    expect(downloads).toBe(1);
+    expect(installs).toBe(0);
+    expect(useStore.getState().updatePendingRestart).toBe(true);
+  });
+});

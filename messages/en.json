@@ -1,0 +1,56 @@
+{
+  "App": {
+    "name": "Kumix Tauri",
+    "mode": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "readyTitle": "Ready to build",
+    "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui",
+    "namePlaceholder": "Enter your name...",
+    "greet": "Greet",
+    "commandFailed": "Command failed: {error}",
+    "shortcutHint": "Press <kbd>Ctrl+,</kbd> to open Settings."
+  },
+  "Header": {
+    "settings": "Settings",
+    "settingsTooltip": "Settings (Ctrl+,)",
+    "restartToUpdate": "Restart to update",
+    "restartToUpdateTooltip": "Install v{version} and restart"
+  },
+  "Settings": {
+    "title": "Settings",
+    "description": "Appearance, language, and application updates.",
+    "general": "General",
+    "language": "Language",
+    "languageHint": "Choose interface language",
+    "appearance": "Appearance",
+    "appearanceHint": "Choose interface color scheme",
+    "updates": "Application & Updates",
+    "autoDownload": "Auto-download updates",
+    "autoDownloadHint": "Download updates in the background; click Restart in the header to install",
+    "appVersion": "Kumix Tauri v{version}",
+    "checkingUpdates": "Checking for new releases...",
+    "downloadingUpdate": "Downloading update — {received}",
+    "downloadingUpdateWithTotal": "Downloading update — {received} / {total}",
+    "restartToInstall": "v{version} downloaded — click Restart in the header to install",
+    "updateAvailable": "Update available: v{version}",
+    "upToDateStatus": "You're on the latest version",
+    "checkGitHubHint": "Check GitHub Releases for updates",
+    "restartToUpdate": "Restart to update",
+    "downloadTo": "Download v{version}",
+    "checking": "Checking...",
+    "updating": "Updating...",
+    "upToDate": "Up to date",
+    "checkUpdates": "Check updates",
+    "checkUpdateFailed": "Failed to check for updates",
+    "reset": "Reset to defaults",
+    "close": "Close",
+    "resetDialogTitle": "Reset Settings",
+    "resetDialogDescription": "Restore all settings and window geometry to their default values?",
+    "resetDialogConfirm": "Reset",
+    "resetDialogCancel": "Cancel",
+    "resetSuccess": "Settings reset to defaults"
+  }
+}

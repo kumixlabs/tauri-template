@@ -1,0 +1,64 @@
+{
+  "name": "kumix-tauri",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kumix Tauri — A lightweight desktop app built with Tauri 2, React, TypeScript, @kumix/ui, and Tailwind CSS.",
+  "author": "Kumix Labs <hai@kumix.io>",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "clean:all": "rm -rf bun.lock dist node_modules src-tauri/Cargo.lock src-tauri/gen src-tauri/target",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "biome check",
+    "lint:fix": "biome check --write --unsafe",
+    "format": "biome format --write",
+    "format:check": "biome check",
+    "types:check": "tsc -b",
+    "test": "bun test",
+    "tauri": "tauri",
+    "bump": "bumpp"
+  },
+  "homepage": "https://github.com/kumixlabs/tauri-template",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kumixlabs/tauri-template.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kumixlabs/tauri-template/issues"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@kumix/ui": "^0.8.0",
+    "@kumix/utils": "^0.3.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "lucide-react": "^1.85.0",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "use-intl": "^4.15.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@kumix/biome-config": "^0.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "bumpp": "^12.3.0",
+    "shadcn": "^4.23.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
