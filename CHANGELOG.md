@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.3
+
+### Changed
+
+- Refined the home screen layout in `src/App.tsx` with a framed hero icon container, clearer heading typography, bordered `<kbd>` shortcut badge, styled greeting callout, and `required` input validation.
+
+### Fixed
+
+- Enforced LF line endings on Windows checkout via `.gitattributes` and added explicit `rustfmt, clippy` components in `.github/actions/checks/action.yml`.
+- Eliminated the parallel `createRelease` (`422 already_exists`) race condition in `.github/workflows/release.yml` by adding `create-release` and `publish-release` jobs around the 4-platform build matrix.
+
 ## 0.1.2
 
 ### Added

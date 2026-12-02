@@ -1,7 +1,7 @@
 {
   "name": "kumix-tauri",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Kumix Tauri — A lightweight desktop app built with Tauri 2, React, TypeScript, @kumix/ui, and Tailwind CSS.",
   "author": "Kumix Labs <hai@kumix.io>",
   "license": "MIT",
