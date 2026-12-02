@@ -17,10 +17,14 @@ concurrency:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Run checks (lint, types, test, build, cargo check, cargo test)
+      - name: Run frontend and Rust checks
         uses: ./.github/actions/checks

@@ -37,8 +37,7 @@ pub fn run() {
                     tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Moved(_) => {
                         window_state::update_window_geometry(&win_clone, false);
                     }
-                    tauri::WindowEvent::CloseRequested { .. }
-                    | tauri::WindowEvent::Destroyed => {
+                    tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed => {
                         window_state::update_window_geometry(&win_clone, true);
                     }
                     _ => {}

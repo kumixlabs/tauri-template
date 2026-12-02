@@ -152,13 +152,18 @@ export const useStore = create<AppState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ settings: state.settings }),
       // Deep-merge + validate settings so newer keys keep defaults and unknown
-      // persisted values (e.g. removed locales/themes) cannot crash IntlProvider.
+      // persisted values (e.g. removed locales/themes or corrupt entries) cannot crash IntlProvider.
       merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<AppState>;
-        const raw = (p.settings ?? {}) as Partial<Record<keyof AppSettings, unknown>>;
+        const p =
+          typeof persisted === "object" && persisted !== null
+            ? (persisted as Partial<AppState>)
+            : {};
+        const raw =
+          typeof p.settings === "object" && p.settings !== null
+            ? (p.settings as Partial<Record<keyof AppSettings, unknown>>)
+            : {};
         return {
           ...current,
-          ...p,
           settings: {
             theme: isValidTheme(raw.theme) ? raw.theme : current.settings.theme,
             locale: isValidLocale(raw.locale) ? raw.locale : current.settings.locale,

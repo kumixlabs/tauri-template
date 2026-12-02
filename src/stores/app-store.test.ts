@@ -86,6 +86,18 @@ describe("app-store updater invariants", () => {
       settings: { theme: "neon", locale: "fr" },
     } as unknown as Partial<AppState>;
     expect(merge(invalid, useStore.getState()).settings).toEqual(DEFAULT_SETTINGS);
+
+    const corrupt = "not-an-object" as unknown as Partial<AppState>;
+    const mergedCorrupt = merge(corrupt, useStore.getState());
+    expect(mergedCorrupt.settings).toEqual(DEFAULT_SETTINGS);
+
+    const staleEphemeral = {
+      settingsOpen: true,
+      settings: { theme: "dark" },
+    } as unknown as Partial<AppState>;
+    const mergedStale = merge(staleEphemeral, useStore.getState());
+    expect(mergedStale.settingsOpen).toBe(false);
+    expect(mergedStale.settings.theme).toBe("dark");
   });
 
   it("does nothing outside Tauri", async () => {

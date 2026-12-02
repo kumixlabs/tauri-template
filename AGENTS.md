@@ -1,16 +1,17 @@
 # Build & Validation Commands
 
 - `bun install` — install dependencies
-- `bun run setup --name "My App" [--slug my-app --id com.example.myapp --repo https://github.com/org/repo]` — rename identity for a new app (`scripts/setup.ts`: rewrites `tauri.conf.json`, `Cargo.toml`, `lib.rs`/`main.rs`, `index.html`, store key, `messages/*.json`; blanks the updater pubkey). Missing flags prompt interactively.
+- `bun run setup --name "My App" [--slug my-app --id com.example.myapp --repo https://github.com/org/repo]` — rename identity for a new app (`scripts/setup.ts`: rewrites `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, `lib.rs`/`main.rs`, `index.html`, store key, `messages/*.json`; blanks the updater pubkey). Missing flags prompt interactively.
 - `bun run types:check` — TypeScript typecheck across all project references (`tsc -b`)
 - `bun run lint` — Biome lint & formatting check (`biome check`)
 - `bun run lint:fix` — Biome auto-fix unsafe lint/format issues (`biome check --write --unsafe`)
 - `bun run format` — format files (`biome format --write`)
 - `bun test` — run frontend unit tests (Bun test runner)
 - `bun run build` — frontend production build (`tsc -b && vite build`)
-- `cargo check` — Rust backend typecheck (run inside `src-tauri/`)
-- `cargo clippy -- -D warnings` — Rust strict linter check (run inside `src-tauri/`)
-- `cargo test` — run Rust backend unit tests (run inside `src-tauri/`)
+- `cargo check --locked` — Rust backend typecheck (run inside `src-tauri/`)
+- `cargo fmt --check` — Rust format check, rustfmt default style (run inside `src-tauri/`)
+- `cargo clippy --locked --all-targets -- -D warnings` — Rust strict linter check (run inside `src-tauri/`)
+- `cargo test --locked` — run Rust backend unit tests (run inside `src-tauri/`)
 - `bun tauri dev` — launch full development desktop app
 - `bun tauri build` — build production desktop package
 
@@ -39,7 +40,7 @@
   - Auto-update (silent auto-install/relaunch) is disabled: background flow always checks and downloads automatically (`updatePendingRestart = true`), while `install()` -> `relaunch()` runs ONLY when the user manually clicks the "Restart to update" button in `Header` (or `SettingsDialog`). Never call `downloadAndInstall()`.
 - **Bootstrap (`scripts/setup.ts`)**: single source of the rename checklist above. After it runs: `bun tauri signer generate -w src-tauri/<slug>.key`, paste the `.pub` into `plugins.updater.pubkey`, replace `public/logo.png` + `public/favicon.png`, run `bun tauri icon public/logo.png`.
 - **Typed IPC (`src/lib/tauri.ts`)**:
-  - Wrap all `invoke(...)` and native dialog calls in `src/lib/tauri.ts`; components never call `invoke` directly.
+  - Wrap all `invoke(...)` and native dialog calls in one typed module; components never call `invoke` directly. The base names it `src/lib/tauri.ts`; products with many commands may name it `src/lib/commands.ts` (kumix-studio) or `src/lib/tauri-api.ts` (lightread) — pick one per app and keep every call site on it.
 - **Rust Backend (`src-tauri/src/`)**:
   - `lib.rs`: Tauri builder, `tauri_plugin_single_instance` (second launch focuses `"main"` window), `tauri_plugin_dialog`, `tauri_plugin_process`, `tauri_plugin_updater`, window lifecycle hooks, and `invoke_handler`.
   - `window_state.rs`: Window geometry tracking (`window-state.json` under OS config dir `<pkg-name>/window-state.json`), debounced save on resize/move, flush on close/exit, multi-monitor bounds validation on startup restore, and `reset_window_state`.

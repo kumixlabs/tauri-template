@@ -42,13 +42,15 @@ bun run dev
 ## Validation & Build Commands
 
 ```bash
-bun run lint         # Biome check
-bun run types:check  # TypeScript check (tsc -b)
-bun test             # Frontend unit tests
-bun run build        # Frontend production build
-cargo check          # Rust check (inside src-tauri/)
-cargo test           # Rust tests (inside src-tauri/)
-bun tauri build      # Full desktop production build
+bun run lint                                       # Biome check
+bun run types:check                                # TypeScript check (tsc -b)
+bun test                                           # Frontend unit tests
+bun run build                                      # Frontend production build
+cargo fmt --check                                  # Rust format check (inside src-tauri/)
+cargo check --locked                               # Rust check (inside src-tauri/)
+cargo clippy --locked --all-targets -- -D warnings # Rust linter (inside src-tauri/)
+cargo test --locked                                # Rust tests (inside src-tauri/)
+bun tauri build                                    # Full desktop production build
 ```
 
 ## Customizing for a New App

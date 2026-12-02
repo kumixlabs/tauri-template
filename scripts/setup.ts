@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { stdin, stdout } from "node:process";
@@ -96,10 +97,13 @@ async function main() {
 
   const cleanRepo = repoUrl.replace(/\/+$/, "").replace(/\.git$/, "");
   const libName = toLibName(slug);
-  const cargoPkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
+  const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
     name: string;
   };
-  const oldLibName = toLibName(cargoPkg.name);
+  const cargoTomlRaw = readFileSync(resolve(ROOT, "src-tauri/Cargo.toml"), "utf8");
+  const oldPkgName = cargoTomlRaw.match(/^name\s*=\s*"([^"]+)"/m)?.[1] ?? pkg.name;
+  const oldLibName =
+    cargoTomlRaw.match(/\[lib\][\s\S]*?name\s*=\s*"([^"]+)"/)?.[1] ?? toLibName(oldPkgName);
   const oldTauri = JSON.parse(readFileSync(resolve(ROOT, "src-tauri/tauri.conf.json"), "utf8")) as {
     productName: string;
   };
@@ -134,6 +138,20 @@ async function main() {
       .replace(/^repository = ".*"$/m, `repository = "${cleanRepo}"`)
       .replace(/(\[lib\][\s\S]*?name = ")([^"]+)(")/m, `$1${libName}$3`),
   );
+
+  // Keep Cargo.lock in sync so `cargo check --locked` / `cargo test --locked` pass immediately.
+  editText("src-tauri/Cargo.lock", (lock) =>
+    lock.replace(new RegExp(`(\\[\\[package\\]\\]\\r?\\nname = ")${oldPkgName}(")`), `$1${slug}$2`),
+  );
+  try {
+    execFileSync(
+      "cargo",
+      ["metadata", "--manifest-path", "src-tauri/Cargo.toml", "--offline", "--format-version", "1"],
+      { cwd: ROOT, stdio: "ignore" },
+    );
+  } catch {
+    // Offline metadata refresh is best-effort when Rust isn't installed or cached yet.
+  }
 
   editText("src-tauri/src/main.rs", (rs) =>
     rs.replace(`${oldLibName}::run()`, `${libName}::run()`),

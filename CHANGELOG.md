@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.2
+
+### Added
+
+- Multi-OS CI matrix (`ubuntu-24.04`, `windows-latest`, `macos-latest`) in `.github/workflows/lint.yml`.
+- Rust format and strict lint checks (`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`) plus `--locked` Cargo verification in `.github/actions/checks/action.yml`.
+- Literal translation key verification test (`src/lib/i18n-usage.test.ts`).
+
+### Changed
+
+- Updated `@kumix/ui` (`0.8.1`), `lucide-react` (`1.86.0`), `@vitejs/plugin-react` (`6.3.1`), `vite` (`8.4.1`), and transitive Rust lock dependencies.
+- Anchored `/logs/` and `/dist/` in `.gitignore` to root build/runtime directories only.
+- Updated `scripts/setup.ts` to sync `src-tauri/Cargo.lock` and read `[lib].name` directly from `Cargo.toml`.
+- Updated `window_state::reset_window_state` to read default dimensions from `tauri.conf.json` (`app.windows[0]`) with fallback constants.
+- Hardened `persist.merge` validation in `src/stores/app-store.ts` and reset error handling in `SettingsDialog`.
+- Synced Rust check commands across `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, and `.github/PULL_REQUEST_TEMPLATE.md`.
+
+### Fixed
+
+- Fixed `.github/CODEOWNERS` rule from `- @kumixio` to `* @kumixio`.
+
 ## 0.1.1
 
 ### Changed
