@@ -4,7 +4,14 @@
     "mode": {
       "light": "Terang",
       "dark": "Gelap",
-      "system": "Sistem"
+      "system": "Sistem",
+      "cycle": "Tema: {current} (klik untuk {next})"
+    },
+    "window": {
+      "minimize": "Perkecil",
+      "maximize": "Perbesar",
+      "restore": "Pulihkan",
+      "close": "Tutup"
     },
     "readyTitle": "Siap dibangun",
     "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui · v{version}",
@@ -20,10 +27,26 @@
     "reload": "Muat ulang"
   },
   "Header": {
-    "settings": "Pengaturan",
-    "settingsTooltip": "Pengaturan (Ctrl+,)",
+    "menu": {
+      "label": "Menu",
+      "settings": "Setelan aplikasi",
+      "checkUpdates": "Periksa pembaruan",
+      "about": "Tentang aplikasi"
+    },
     "restartToUpdate": "Mulai ulang untuk memperbarui",
     "restartToUpdateTooltip": "Pasang v{version} lalu mulai ulang"
+  },
+  "About": {
+    "description": "Aplikasi desktop ringan yang dibangun dengan Tauri 2, React, TypeScript, dan @kumix/ui.",
+    "version": "Versi {version}",
+    "versionDate": "Versi bertanggal {date}",
+    "rights": "© {year} <strong>{author}</strong>. Hak cipta dilindungi."
+  },
+  "Updater": {
+    "updated": "Berhasil diperbarui ke v{version}.",
+    "desktopOnly": "Pemeriksaan pembaruan hanya tersedia di aplikasi desktop.",
+    "notInPackaged": "Pembaruan hanya tersedia di aplikasi terpaket.",
+    "unsupported": "Build ini menggunakan pembaruan manual."
   },
   "Settings": {
     "title": "Pengaturan",
@@ -45,6 +68,7 @@
     "checkGitHubHint": "Periksa pembaruan di GitHub Releases",
     "restartToUpdate": "Mulai ulang untuk memperbarui",
     "downloadTo": "Unduh v{version}",
+    "tryAgain": "Coba lagi",
     "checking": "Memeriksa...",
     "updating": "Memperbarui...",
     "upToDate": "Sudah terbaru",

@@ -1,0 +1,16 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Kumix Tauri",
+        "width": 960,
+        "height": 680,
+        "minWidth": 640,
+        "minHeight": 560,
+        "center": true,
+        "resizable": true,
+        "decorations": false
+      }
+    ]
+  }
+}

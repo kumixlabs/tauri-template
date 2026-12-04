@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { isValidTheme } from "@/hooks/use-theme";
-import { isTauri } from "@/lib/tauri";
+import { isTauri, supportsInAppUpdates } from "@/lib/tauri";
 import type { AppSettings, Locale } from "@/types";
 
 export const STORAGE_KEY = "kumix-tauri-store";
@@ -12,6 +12,8 @@ export const STORAGE_KEY = "kumix-tauri-store";
 export interface AppState {
   settings: AppSettings;
   settingsOpen: boolean;
+  /** Last app version the post-update toast was acknowledged for; `null` until initialized on first run. */
+  lastNotifiedVersion: string | null;
 
   /** Newer release found by `checkForUpdates`. */
   updateAvailable: string | null;
@@ -19,10 +21,13 @@ export interface AppState {
   updateProgress: { received: number; total: number | null } | null;
   /** Update downloaded in the background and waiting for explicit user click to install & restart. */
   updatePendingRestart: boolean;
+  /** True when the current platform/package does not support in-app updates (e.g. non-AppImage Linux or `.portable` Windows). */
+  updateUnsupported: boolean;
   updateError: string | null;
 
   updateSettings: (patch: Partial<AppSettings>) => void;
   setSettingsOpen: (open: boolean) => void;
+  setLastNotifiedVersion: (version: string | null) => void;
   /** Check for a newer release and stage its handle without downloading or installing. */
   checkForUpdates: () => Promise<boolean>;
   /** Download the available update in the background and mark `updatePendingRestart` when ready. */
@@ -36,6 +41,7 @@ export interface AppState {
 let stagedUpdate: Update | null = null;
 let stagedDownloaded = false;
 let updaterInFlight = false;
+const UPDATE_CHECK_TIMEOUT_MS = 15_000;
 
 export function isValidLocale(value: unknown): value is Locale {
   return value === "en" || value === "id";
@@ -56,9 +62,10 @@ function formatError(err: unknown): string {
 }
 
 async function ensureDownloaded(set: (partial: Partial<AppState>) => void): Promise<Update | null> {
+  if (import.meta.env.DEV) return null;
   let update = stagedUpdate;
   if (!update) {
-    const found = await check();
+    const found = await check({ timeout: UPDATE_CHECK_TIMEOUT_MS });
     if (!found?.available) {
       stagedUpdate = null;
       stagedDownloaded = false;
@@ -91,36 +98,52 @@ export const useStore = create<AppState>()(
     (set, get) => ({
       settings: DEFAULT_SETTINGS,
       settingsOpen: false,
+      lastNotifiedVersion: null,
       updateAvailable: null,
       updateProgress: null,
       updatePendingRestart: false,
+      updateUnsupported: false,
       updateError: null,
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
 
       setSettingsOpen: (open) => set({ settingsOpen: open }),
 
+      setLastNotifiedVersion: (version) => set({ lastNotifiedVersion: version }),
+
       checkForUpdates: async () => {
-        if (!isTauri()) return false;
+        if (!isTauri() || (!import.meta.env.DEV && !(await supportsInAppUpdates()))) {
+          set({ updateUnsupported: true, updateError: null });
+          return false;
+        }
         // Already resolved this launch: skip the duplicate network check.
         if (stagedUpdate && get().updateAvailable) return true;
-        const update = await check();
+        const update = await check({ timeout: UPDATE_CHECK_TIMEOUT_MS });
         if (!update?.available) {
           stagedUpdate = null;
           stagedDownloaded = false;
-          set({ updateAvailable: null, updatePendingRestart: false });
+          set({ updateAvailable: null, updatePendingRestart: false, updateUnsupported: false });
           return false;
         }
-        stagedUpdate = update;
-        set({ updateAvailable: update.version, updateError: null });
+        if (import.meta.env.DEV) {
+          // A dev build can inspect available releases without staging an installer.
+          await update.close().catch(() => {});
+        } else {
+          stagedUpdate = update;
+        }
+        set({ updateAvailable: update.version, updateError: null, updateUnsupported: false });
         return true;
       },
 
       downloadUpdate: async () => {
-        if (!isTauri() || updaterInFlight) return;
+        if (!isTauri() || import.meta.env.DEV || updaterInFlight) return;
         updaterInFlight = true;
         try {
-          set({ updateError: null });
+          if (!(await supportsInAppUpdates())) {
+            set({ updateUnsupported: true, updateError: null });
+            return;
+          }
+          set({ updateError: null, updateUnsupported: false });
           await ensureDownloaded(set);
         } catch (e) {
           if (!stagedDownloaded) stagedUpdate = null;
@@ -131,12 +154,13 @@ export const useStore = create<AppState>()(
       },
 
       installUpdate: async () => {
-        if (!isTauri() || updaterInFlight) return;
+        if (!isTauri() || import.meta.env.DEV || updaterInFlight) return;
         updaterInFlight = true;
         try {
           set({ updateError: null });
           const update = await ensureDownloaded(set);
           if (!update) return;
+          // Windows launches NSIS and exits here; macOS and Linux need relaunch().
           await update.install();
           await relaunch();
         } catch (e) {
@@ -150,7 +174,10 @@ export const useStore = create<AppState>()(
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ settings: state.settings }),
+      partialize: (state) => ({
+        settings: state.settings,
+        lastNotifiedVersion: state.lastNotifiedVersion,
+      }),
       // Deep-merge + validate settings so newer keys keep defaults and unknown
       // persisted values (e.g. removed locales/themes or corrupt entries) cannot crash IntlProvider.
       merge: (persisted, current) => {
@@ -162,8 +189,13 @@ export const useStore = create<AppState>()(
           typeof p.settings === "object" && p.settings !== null
             ? (p.settings as Partial<Record<keyof AppSettings, unknown>>)
             : {};
+        const lastNotifiedVersion =
+          typeof p.lastNotifiedVersion === "string" || p.lastNotifiedVersion === null
+            ? p.lastNotifiedVersion
+            : current.lastNotifiedVersion;
         return {
           ...current,
+          lastNotifiedVersion,
           settings: {
             theme: isValidTheme(raw.theme) ? raw.theme : current.settings.theme,
             locale: isValidLocale(raw.locale) ? raw.locale : current.settings.locale,

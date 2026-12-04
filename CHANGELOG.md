@@ -2,7 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.1.3
+## [0.1.4] - 2026-12-04
+
+### Added
+
+- Custom frameless Windows window (`src-tauri/tauri.windows.conf.json`: `decorations: false`, `640×560` minimum size; macOS/Linux use native window decorations) with a full-width `TitleBar` (`src/components/layout/title-bar.tsx`) featuring app branding, draggable titlebar strip, ready-to-update pill button, quick theme cycle switcher, utility menu (**App settings**, **Check updates**, **About app**), and `isDecorated()`-gated custom minimize, maximize/restore, and close controls.
+- Native Windows 11 Snap Layouts integration (`src-tauri/src/snap_layout.rs`) using a transparent `HTMAXBUTTON` overlay and parent window subclass aligned with the custom maximize button.
+- Added an **About** dialog (`src/components/settings/about-dialog.tsx`) showing the app name, description, version and optional release date (`__APP_VERSION_DATE__` from `CHANGELOG.md`), and copyright notice.
+- Added a one-time post-update confirmation toast (`lastNotifiedVersion`) triggered after first paint on restart, plus error/status toasts for titlebar update actions.
+
+### Changed
+
+- Replaced the legacy `Header` (`src/components/layout/header.tsx`) with `TitleBar` (`bg-muted/60 dark:bg-sidebar`), kept the `TitleBar` crisp and interactive above modal `Dialog` / `AlertDialog` backdrops (`top: 2.5rem` overlay offset and `z-40`), positioned `ToastContainer` at `bottom-right`, and added `css: { postcss: {} }` in `vite.config.ts`.
+- Hardened `window_state.rs` restore clamping to `monitor.work_area()` with primary-monitor fallback, `supports_in_app_updates` guards (disabling auto-downloads in dev/portable/non-AppImage builds), `Ctrl+,` modal/composition guards, production-only WebView context-menu and browser-shortcut suppression (keeping DevTools/Inspect active in dev and Copy/Paste intact in inputs), `AboutDialog` focus return (`finalFocus`), `scripts/setup.ts` `tauri.windows.conf.json` renaming, and a 30-minute timeout on `.github/workflows/lint.yml`.
+- Updated `@kumix/ui` (`0.8.2`), `lucide-react` (`1.87.0`), `@biomejs/biome` (`2.6.10`), and `shadcn` (`4.24.0`).
+
+## [0.1.3] - 2026-12-02
 
 ### Changed
 
@@ -13,7 +28,7 @@ All notable changes to this project will be documented in this file.
 - Enforced LF line endings on Windows checkout via `.gitattributes` and added explicit `rustfmt, clippy` components in `.github/actions/checks/action.yml`.
 - Eliminated the parallel `createRelease` (`422 already_exists`) race condition in `.github/workflows/release.yml` by adding `create-release` and `publish-release` jobs around the 4-platform build matrix.
 
-## 0.1.2
+## [0.1.2] - 2026-12-02
 
 ### Added
 
@@ -34,13 +49,13 @@ All notable changes to this project will be documented in this file.
 
 - Fixed `.github/CODEOWNERS` rule from `- @kumixio` to `* @kumixio`.
 
-## 0.1.1
+## [0.1.1] - 2026-12-01
 
 ### Changed
 
 - Home screen shows the running app version in the tagline.
 
-## 0.1.0
+## [0.1.0] - 2026-12-01
 
 Initial Kumix Tauri template release.
 

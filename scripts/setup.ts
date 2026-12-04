@@ -131,6 +131,13 @@ async function main() {
     }
   });
 
+  editJson("src-tauri/tauri.windows.conf.json", (conf) => {
+    const app = conf.app as { windows?: Array<Record<string, unknown>> } | undefined;
+    if (app?.windows?.[0]) {
+      app.windows[0].title = appName;
+    }
+  });
+
   editText("src-tauri/Cargo.toml", (toml) =>
     toml
       .replace(/^name = ".*"$/m, `name = "${slug}"`)

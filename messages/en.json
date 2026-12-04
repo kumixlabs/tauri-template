@@ -4,7 +4,14 @@
     "mode": {
       "light": "Light",
       "dark": "Dark",
-      "system": "System"
+      "system": "System",
+      "cycle": "Theme: {current} (click for {next})"
+    },
+    "window": {
+      "minimize": "Minimize",
+      "maximize": "Maximize",
+      "restore": "Restore",
+      "close": "Close"
     },
     "readyTitle": "Ready to build",
     "tagline": "Tauri 2 + React 19 + Tailwind v4 + @kumix/ui · v{version}",
@@ -20,10 +27,26 @@
     "reload": "Reload app"
   },
   "Header": {
-    "settings": "Settings",
-    "settingsTooltip": "Settings (Ctrl+,)",
+    "menu": {
+      "label": "Menu",
+      "settings": "App settings",
+      "checkUpdates": "Check updates",
+      "about": "About app"
+    },
     "restartToUpdate": "Restart to update",
     "restartToUpdateTooltip": "Install v{version} and restart"
+  },
+  "About": {
+    "description": "A lightweight desktop app built with Tauri 2, React, TypeScript, and @kumix/ui.",
+    "version": "Version {version}",
+    "versionDate": "Version dated {date}",
+    "rights": "© {year} <strong>{author}</strong>. All rights reserved."
+  },
+  "Updater": {
+    "updated": "Updated to v{version}.",
+    "desktopOnly": "Update checks are available in the desktop app.",
+    "notInPackaged": "Updates are only available in the packaged app.",
+    "unsupported": "This build uses manual updates."
   },
   "Settings": {
     "title": "Settings",
@@ -45,6 +68,7 @@
     "checkGitHubHint": "Check GitHub Releases for updates",
     "restartToUpdate": "Restart to update",
     "downloadTo": "Download v{version}",
+    "tryAgain": "Try again",
     "checking": "Checking...",
     "updating": "Updating...",
     "upToDate": "Up to date",

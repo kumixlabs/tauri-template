@@ -1,7 +1,7 @@
 # Build & Validation Commands
 
 - `bun install` — install dependencies
-- `bun run setup --name "My App" [--slug my-app --id com.example.myapp --repo https://github.com/org/repo]` — rename identity for a new app (`scripts/setup.ts`: rewrites `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, `lib.rs`/`main.rs`, `index.html`, store key, `messages/*.json`; blanks the updater pubkey). Missing flags prompt interactively.
+- `bun run setup --name "My App" [--slug my-app --id com.example.myapp --repo https://github.com/org/repo]` — rename identity for a new app (`scripts/setup.ts`: rewrites `tauri.conf.json`, `tauri.windows.conf.json`, `Cargo.toml`, `Cargo.lock`, `lib.rs`/`main.rs`, `index.html`, store key, `messages/*.json`; blanks the updater pubkey). Missing flags prompt interactively.
 - `bun run types:check` — TypeScript typecheck across all project references (`tsc -b`)
 - `bun run lint` — Biome lint & formatting check (`biome check`)
 - `bun run lint:fix` — Biome auto-fix unsafe lint/format issues (`biome check --write --unsafe`)
@@ -27,6 +27,8 @@
 - **Theme & Layout**:
   - `applyInitialTheme(STORAGE_KEY)` (`src/hooks/use-theme.ts`) runs synchronously in `src/main.tsx` before React mounts to prevent white-flash in dark mode; `useTheme()` tracks runtime changes for `"system" | "light" | "dark"`.
   - `ErrorBoundary` (`src/components/providers/error-boundary.tsx`) wraps `<App />` inside `I18nProvider` so unexpected UI crashes show a localized recovery screen with reload.
+  - Custom frameless Windows window (`src-tauri/tauri.windows.conf.json`: `decorations: false`, `640×560` minimum size; macOS/Linux use native window decorations) with a full-width `TitleBar` (`src/components/layout/title-bar.tsx`): app branding, draggable titlebar region (`isDecorated()` gated), update CTA, theme cycle switcher (`light` / `dark` / `system`), utility menu (`App settings`, `Check updates`, `About app`), and custom window controls synced with Windows 11 Snap Layouts (`src-tauri/src/snap_layout.rs`).
+  - `src/components/settings/about-dialog.tsx` shows app name, description, version + release date (`__APP_VERSION_DATE__` from `CHANGELOG.md`), and copyright (`© 2026 Kumix Labs`).
   - `src/styles/globals.css` loads Tailwind v4, `shadcn/tailwind.css`, `@kumix/ui/theme`, `@fontsource-variable/geist`, sets `html, body, #root` to `height: 100%; width: 100%; overflow: hidden; overscroll-behavior: none`, and styles scrollbars cleanly.
 - **Internationalization (i18n)**:
   - Uses `use-intl` via `I18nProvider` (`src/components/providers/i18n.tsx`) with message catalogs in `messages/en.json` and `messages/id.json`.
@@ -36,14 +38,15 @@
   - Zustand store at `src/stores/app-store.ts` persisted to `localStorage` (`STORAGE_KEY`).
   - Use validated deep `merge` for `settings` so keys added in newer versions retain defaults and unknown persisted values (`theme`/`locale`) safely fall back.
 - **Updater (`@tauri-apps/plugin-updater`)**:
-  - Logic lives in `src/stores/app-store.ts` (`checkForUpdates`, `downloadUpdate`, `installUpdate`); `App.tsx` automatically runs `checkForUpdates()` -> `downloadUpdate()` in the background on launch.
-  - Auto-update (silent auto-install/relaunch) is disabled: background flow always checks and downloads automatically (`updatePendingRestart = true`), while `install()` -> `relaunch()` runs ONLY when the user manually clicks the "Restart to update" button in `Header` (or `SettingsDialog`). Never call `downloadAndInstall()`.
+  - Logic lives in `src/stores/app-store.ts` (`checkForUpdates`, `downloadUpdate`, `installUpdate`); `App.tsx` checks `supportsInAppUpdates()` on non-dev builds at launch -> background `downloadUpdate()` and shows a one-time post-update toast (`lastNotifiedVersion`) after `requestAnimationFrame` on restart.
+  - Auto-update (silent auto-install/relaunch) is disabled: background flow always checks and downloads automatically (`updatePendingRestart = true`), while `install()` -> `relaunch()` runs ONLY when the user manually clicks **Restart to update** in `TitleBar` (or `SettingsDialog`), surfacing any install errors via toast. Never call `downloadAndInstall()`.
 - **Bootstrap (`scripts/setup.ts`)**: single source of the rename checklist above. After it runs: `bun tauri signer generate -w src-tauri/<slug>.key`, paste the `.pub` into `plugins.updater.pubkey`, replace `public/logo.png` + `public/favicon.png`, run `bun tauri icon public/logo.png`.
 - **Typed IPC (`src/lib/tauri.ts`)**:
   - Wrap all `invoke(...)` and native dialog calls in one typed module; components never call `invoke` directly. The base names it `src/lib/tauri.ts`; products with many commands may name it `src/lib/commands.ts` (kumix-studio) or `src/lib/tauri-api.ts` (lightread) — pick one per app and keep every call site on it.
 - **Rust Backend (`src-tauri/src/`)**:
   - `lib.rs`: Tauri builder, `tauri_plugin_single_instance` (second launch focuses `"main"` window), `tauri_plugin_dialog`, `tauri_plugin_process`, `tauri_plugin_updater`, window lifecycle hooks, and `invoke_handler`.
-  - `window_state.rs`: Window geometry tracking (`window-state.json` under OS config dir `<pkg-name>/window-state.json`), debounced save on resize/move, flush on close/exit, multi-monitor bounds validation on startup restore, and `reset_window_state`.
+  - `snap_layout.rs`: Windows 11 Snap Layouts `HTMAXBUTTON` child overlay (`WS_EX_NOREDIRECTIONBITMAP`) + parent subclass synced to the custom maximize button rect (`set_maximize_button_rect`, no-op on non-Windows).
+  - `window_state.rs`: Window geometry tracking (`window-state.json` under OS config dir `<pkg-name>/window-state.json`), debounced save on resize/move, flush on close/exit, `work_area`-clamped restore with primary-monitor fallback, and `reset_window_state`.
 
 # Key Project Rules
 

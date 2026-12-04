@@ -6,16 +6,18 @@ A production-ready desktop application template built with **Tauri 2**, **React 
 
 - **Tauri 2 + Rust Backend (`src-tauri/`)**
   - Single-instance enforcement (`tauri-plugin-single-instance`) — focusing the existing window on relaunch.
-  - Persistent window state (`src-tauri/src/window_state.rs`) — remembers window size, position, and maximized state with multi-monitor bounds checks.
+  - Persistent window state (`src-tauri/src/window_state.rs`) — remembers window size, position, and maximized state clamped to monitor work area.
+  - Windows frameless window (`src-tauri/tauri.windows.conf.json`) + Windows 11 Snap Layouts (`src-tauri/src/snap_layout.rs`) — transparent `HTMAXBUTTON` overlay synced with the custom maximize button (macOS/Linux keep native window decorations).
   - Built-in plugins: `dialog`, `process`, `updater`, and `single-instance`.
   - Release optimization profile (`lto = true`, `opt-level = "s"`, `strip = true`) and Windows subsystem flag.
 - **Modern Frontend (`src/`)**
   - **React 19 + TypeScript** with split project references (`tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.test.json`), pre-mount theme sync (zero light-mode flash), and root `ErrorBoundary`.
+  - **Custom Title Bar (`src/components/layout/title-bar.tsx`)** — branding, draggable window strip, ready-to-update pill CTA, theme cycle switcher, utility menu (`App settings`, `Check updates`, `About app`), and custom window controls.
   - **`@kumix/ui` + `@kumix/utils`** with `@kumix/ui/motion` controls (`MorphSelect`, `Tooltip`), `ToastContainer`, and `ConfirmDialog`.
   - **Geist Variable** font + semantic theme tokens (`light`, `dark`, `system`) + non-rubber-banding full-window shell CSS.
   - **Multi-language (i18n)** via `use-intl` (`messages/en.json`, `messages/id.json`) with OS locale auto-detection, `<html lang>` sync, and key/ICU parity tests (`src/lib/locale-parity.test.ts`).
-  - **Zustand Store (`src/stores/app-store.ts`)** with persisted settings, validated deep-merge migration safety, and Windows-safe background auto-download updater (`check()` → background `download()` → manual user click on **Restart to update** in Header → `install()` → `relaunch()`).
-  - **Settings Dialog (`src/components/settings/settings-dialog.tsx`)** with Language (`English` / `Indonesia`), Appearance, Application & Updates, and Reset to defaults.
+  - **Zustand Store (`src/stores/app-store.ts`)** with persisted settings, validated deep-merge migration safety, one-time post-update toast (`lastNotifiedVersion`), and Windows-safe background auto-download updater (`check()` → background `download()` → manual user click on **Restart to update** in Title Bar → `install()` → `relaunch()`).
+  - **Settings & About Dialogs** (`src/components/settings/{settings,about}-dialog.tsx`) with Language (`English` / `Indonesia`), Appearance, Application & Updates, About metadata (`__APP_VERSION_DATE__`), and Reset to defaults.
 - **Tooling & CI/CD**
   - **Biome** (`@kumix/biome-config/base`), **Bun** test runner (including locale parity & manifest version sync tests), and **Cargo** tests.
   - GitHub Actions workflows for PR/main checks (`.github/workflows/lint.yml`) and multi-platform signed releases (`.github/workflows/release.yml` for Windows NSIS + portable `.exe`, macOS arm64 + x86_64 `.dmg`, Linux `.AppImage` + `.deb`).
@@ -71,7 +73,7 @@ Manual checklist (all automated by `bun run setup` except icons and keys):
 
 1. **App identity & version** (keep versions synced across all three files — enforced by `src/lib/version-sync.test.ts`):
    - `package.json`: `name`, `description`, `version`, `homepage`, `repository`, `bugs`
-   - `src-tauri/tauri.conf.json`: `productName`, `version`, `identifier`, `app.windows[0].title`, `plugins.updater.endpoints`
+   - `src-tauri/tauri.conf.json` & `src-tauri/tauri.windows.conf.json`: `productName`, `version`, `identifier`, `app.windows[0].title`, `plugins.updater.endpoints`
    - `src-tauri/Cargo.toml`: `package.name`, `package.version`, `package.description`, `package.repository`, `lib.name`
    - `src-tauri/src/main.rs`: `<lib_name>::run()`
    - `src-tauri/src/lib.rs`: `greet` text and tests

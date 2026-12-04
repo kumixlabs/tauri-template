@@ -26,6 +26,7 @@ interface FakeUpdate {
 }
 
 let isTauriVal = false;
+let supportsInAppUpdatesVal = true;
 let checkImpl: () => Promise<FakeUpdate | null> = async () => null;
 let relaunchImpl = async () => {};
 
@@ -40,6 +41,7 @@ mock.module("@tauri-apps/plugin-updater", () => ({
 
 mock.module("@/lib/tauri", () => ({
   isTauri: () => isTauriVal,
+  supportsInAppUpdates: async () => supportsInAppUpdatesVal,
 }));
 
 const { DEFAULT_SETTINGS, useStore } = await import("./app-store");
@@ -59,18 +61,22 @@ function fakeUpdate(version: string, install: FakeUpdate["install"] = async () =
 describe("app-store updater invariants", () => {
   beforeEach(async () => {
     isTauriVal = false;
+    supportsInAppUpdatesVal = true;
     checkImpl = async () => null;
     relaunchImpl = async () => {};
     useStore.setState({
       settingsOpen: false,
+      lastNotifiedVersion: null,
       updateAvailable: null,
       updateProgress: null,
       updatePendingRestart: false,
+      updateUnsupported: false,
       updateError: null,
     });
     // A check that finds nothing drops the module-level staged handle.
     isTauriVal = true;
     await useStore.getState().checkForUpdates();
+    useStore.setState({ updateUnsupported: false });
     isTauriVal = false;
   });
 
@@ -93,11 +99,19 @@ describe("app-store updater invariants", () => {
 
     const staleEphemeral = {
       settingsOpen: true,
+      lastNotifiedVersion: "0.1.3",
       settings: { theme: "dark" },
     } as unknown as Partial<AppState>;
     const mergedStale = merge(staleEphemeral, useStore.getState());
     expect(mergedStale.settingsOpen).toBe(false);
+    expect(mergedStale.lastNotifiedVersion).toBe("0.1.3");
     expect(mergedStale.settings.theme).toBe("dark");
+
+    const invalidNotified = {
+      lastNotifiedVersion: 123,
+      settings: { theme: "dark" },
+    } as unknown as Partial<AppState>;
+    expect(merge(invalidNotified, useStore.getState()).lastNotifiedVersion).toBeNull();
   });
 
   it("does nothing outside Tauri", async () => {
@@ -195,5 +209,20 @@ describe("app-store updater invariants", () => {
     expect(downloads).toBe(1);
     expect(installs).toBe(0);
     expect(useStore.getState().updatePendingRestart).toBe(true);
+  });
+
+  it("marks updates unsupported when supportsInAppUpdates returns false", async () => {
+    isTauriVal = true;
+    supportsInAppUpdatesVal = false;
+    let checked = 0;
+    checkImpl = async () => {
+      checked++;
+      return fakeUpdate("0.2.0");
+    };
+
+    expect(await useStore.getState().checkForUpdates()).toBe(false);
+    expect(checked).toBe(0);
+    expect(useStore.getState().updateUnsupported).toBe(true);
+    expect(useStore.getState().updateAvailable).toBeNull();
   });
 });
