@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.5] - 2026-12-05
+
+### Fixed
+
+- Detect `-portable.exe` Windows filenames alongside `.portable` markers in `supports_in_app_updates` (unit-tested in `src-tauri/src/lib.rs`).
+- Show active checking/downloading spinner priority in `TitleBar` update menu and cap the Restart pill width (`max-w-36 truncate`).
+- Write `window-state.json` atomically (`json.tmp` → `rename`), exit fullscreen before unmaximizing in `reset_window_state`, skip overwriting persisted bounds while fullscreen, and extract/unit-test `clamp_position_to_bounds`.
+- Suppress WebView find-in-page shortcuts (`F3`, `Ctrl+F`, `Ctrl+G`) in packaged desktop builds and remove redundant `core:window:allow-is-maximized` from `capabilities/default.json`.
+- Release previous `Update` handles via `setStagedUpdate` in `src/stores/app-store.ts` before replacing or clearing staged updates, disable/spin `SettingsDialog` install button during `installUpdate()`, and bump `shadcn` to `4.24.1`.
+- Restore visibility and raise window focus on launch (`RunEvent::Ready` + initial `PageLoadEvent::Finished`) and single-instance activation via `window_state::focus_window` so Windows auto-update restarts always open in front of other windows.
+- Guard `formatBytes` in `src/lib/utils.ts` against negative, `NaN`, and non-finite inputs, and normalize/escape inputs in `scripts/setup.ts`.
+
 ## [0.1.4] - 2026-12-04
 
 ### Added

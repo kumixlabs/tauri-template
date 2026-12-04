@@ -80,12 +80,15 @@ pub fn restore_window_state(window: &WebviewWindow) {
             let _ = window.set_size(PhysicalSize::new(width, height));
             if overlapping.is_some() {
                 let pos = work_area.position;
-                let x = state
-                    .x
-                    .clamp(pos.x, pos.x.saturating_add((area.width - width) as i32));
-                let y = state
-                    .y
-                    .clamp(pos.y, pos.y.saturating_add((area.height - height) as i32));
+                let (x, y) = clamp_position_to_bounds(
+                    &state,
+                    pos.x,
+                    pos.y,
+                    area.width,
+                    area.height,
+                    width,
+                    height,
+                );
                 let _ = window.set_position(PhysicalPosition::new(x, y));
             } else {
                 let _ = window.center();
@@ -107,8 +110,9 @@ pub fn update_window_geometry(window: &WebviewWindow, force_flush: bool) {
 
     let is_maximized = window.is_maximized().unwrap_or(false);
     let is_minimized = window.is_minimized().unwrap_or(false);
+    let is_fullscreen = window.is_fullscreen().unwrap_or(false);
 
-    if is_minimized {
+    if is_minimized || is_fullscreen {
         return;
     }
 
@@ -149,10 +153,27 @@ pub fn update_window_geometry(window: &WebviewWindow, force_flush: bool) {
                 let _ = std::fs::create_dir_all(parent);
             }
             if let Ok(json) = serde_json::to_string(&to_save) {
-                let _ = std::fs::write(path, json);
+                let tmp = path.with_extension("json.tmp");
+                if std::fs::write(&tmp, json).is_ok() {
+                    let _ = std::fs::rename(&tmp, &path);
+                }
             }
         }
     }
+}
+
+fn clamp_position_to_bounds(
+    state: &WindowState,
+    work_x: i32,
+    work_y: i32,
+    work_w: u32,
+    work_h: u32,
+    width: u32,
+    height: u32,
+) -> (i32, i32) {
+    let max_x = work_x.saturating_add(work_w.saturating_sub(width) as i32);
+    let max_y = work_y.saturating_add(work_h.saturating_sub(height) as i32);
+    (state.x.clamp(work_x, max_x), state.y.clamp(work_y, max_y))
 }
 
 fn default_window_size(app: &AppHandle) -> (f64, f64) {
@@ -163,6 +184,31 @@ fn default_window_size(app: &AppHandle) -> (f64, f64) {
         .filter(|w| w.width > 0.0 && w.height > 0.0)
         .map(|w| (w.width, w.height))
         .unwrap_or((DEFAULT_WIDTH, DEFAULT_HEIGHT))
+}
+
+/// Brings an existing or newly launched window to the foreground (also recovers
+/// Windows NSIS updater relaunches spawned behind existing windows).
+pub fn focus_window(window: &WebviewWindow) {
+    let _ = window.unminimize();
+    let _ = window.show();
+    if !window.is_focused().unwrap_or(false) {
+        #[cfg(windows)]
+        {
+            // Toggle topmost around `set_focus()` across the event loop so
+            // `SetFocus` (queued asynchronously) executes while the window sits
+            // at the top of Z-order.
+            let _ = window.set_always_on_top(true);
+            let _ = window.set_focus();
+            let win = window.clone();
+            let _ = window.run_on_main_thread(move || {
+                let _ = win.set_always_on_top(false);
+            });
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = window.set_focus();
+        }
+    }
 }
 
 /// Reset persisted geometry and restore the default centered window layout.
@@ -179,6 +225,7 @@ pub fn reset_window_state(app: AppHandle, window: WebviewWindow) -> Result<(), S
         *cur = WindowState::default();
     }
     let (width, height) = default_window_size(&app);
+    let _ = window.set_fullscreen(false);
     window.unmaximize().map_err(|e| e.to_string())?;
     window
         .set_size(tauri::LogicalSize::new(width, height))
@@ -207,5 +254,31 @@ mod tests {
         assert_eq!(parsed.x, 100);
         assert_eq!(parsed.y, 50);
         assert!(parsed.maximized);
+    }
+
+    #[test]
+    fn test_clamp_position_to_bounds() {
+        let state = WindowState {
+            width: 960,
+            height: 680,
+            x: -500,
+            y: 2000,
+            maximized: false,
+        };
+        assert_eq!(
+            clamp_position_to_bounds(&state, 0, 0, 1920, 1040, 960, 680),
+            (0, 360)
+        );
+        let secondary = WindowState {
+            width: 960,
+            height: 680,
+            x: 2200,
+            y: 120,
+            maximized: false,
+        };
+        assert_eq!(
+            clamp_position_to_bounds(&secondary, 1920, 40, 1920, 1040, 960, 680),
+            (2200, 120)
+        );
     }
 }

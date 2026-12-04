@@ -43,6 +43,14 @@ let stagedDownloaded = false;
 let updaterInFlight = false;
 const UPDATE_CHECK_TIMEOUT_MS = 15_000;
 
+function setStagedUpdate(next: Update | null, downloaded: boolean) {
+  if (stagedUpdate && stagedUpdate !== next) {
+    void stagedUpdate.close?.().catch(() => {});
+  }
+  stagedUpdate = next;
+  stagedDownloaded = downloaded;
+}
+
 export function isValidLocale(value: unknown): value is Locale {
   return value === "en" || value === "id";
 }
@@ -67,12 +75,12 @@ async function ensureDownloaded(set: (partial: Partial<AppState>) => void): Prom
   if (!update) {
     const found = await check({ timeout: UPDATE_CHECK_TIMEOUT_MS });
     if (!found?.available) {
-      stagedUpdate = null;
-      stagedDownloaded = false;
+      setStagedUpdate(null, false);
       set({ updateAvailable: null, updatePendingRestart: false });
       return null;
     }
-    update = stagedUpdate = found;
+    update = found;
+    setStagedUpdate(found, false);
   }
   set({ updateAvailable: update.version });
   if (!stagedDownloaded) {
@@ -120,16 +128,15 @@ export const useStore = create<AppState>()(
         if (stagedUpdate && get().updateAvailable) return true;
         const update = await check({ timeout: UPDATE_CHECK_TIMEOUT_MS });
         if (!update?.available) {
-          stagedUpdate = null;
-          stagedDownloaded = false;
+          setStagedUpdate(null, false);
           set({ updateAvailable: null, updatePendingRestart: false, updateUnsupported: false });
           return false;
         }
         if (import.meta.env.DEV) {
           // A dev build can inspect available releases without staging an installer.
-          await update.close().catch(() => {});
+          await update.close?.().catch(() => {});
         } else {
-          stagedUpdate = update;
+          setStagedUpdate(update, false);
         }
         set({ updateAvailable: update.version, updateError: null, updateUnsupported: false });
         return true;
@@ -146,7 +153,7 @@ export const useStore = create<AppState>()(
           set({ updateError: null, updateUnsupported: false });
           await ensureDownloaded(set);
         } catch (e) {
-          if (!stagedDownloaded) stagedUpdate = null;
+          if (!stagedDownloaded) setStagedUpdate(null, false);
           set({ updateProgress: null, updateError: formatError(e) });
         } finally {
           updaterInFlight = false;
@@ -164,7 +171,7 @@ export const useStore = create<AppState>()(
           await update.install();
           await relaunch();
         } catch (e) {
-          if (!stagedDownloaded) stagedUpdate = null;
+          if (!stagedDownloaded) setStagedUpdate(null, false);
           set({ updateProgress: null, updateError: formatError(e) });
         } finally {
           updaterInFlight = false;

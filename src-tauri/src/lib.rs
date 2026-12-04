@@ -1,6 +1,7 @@
 mod snap_layout;
 mod window_state;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 #[tauri::command]
@@ -13,7 +14,20 @@ fn greet(name: &str) -> String {
     }
 }
 
-/// Returns whether this build supports in-app updates (disabled in debug, non-AppImage Linux, or `.portable` Windows builds).
+#[cfg(any(windows, test))]
+fn is_portable_windows_exe(exe: &std::path::Path, pkg_name: &str) -> bool {
+    let has_marker = exe
+        .parent()
+        .map(|dir| dir.join(format!("{pkg_name}.portable")))
+        .is_some_and(|marker| marker.is_file());
+    let has_portable_suffix = exe
+        .file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.to_ascii_lowercase().ends_with("-portable.exe"));
+    has_marker || has_portable_suffix
+}
+
+/// Returns whether this build supports in-app updates (disabled in debug, non-AppImage Linux, or `.portable` / `-portable.exe` Windows builds).
 #[tauri::command]
 fn supports_in_app_updates() -> bool {
     if cfg!(debug_assertions) {
@@ -29,11 +43,7 @@ fn supports_in_app_updates() -> bool {
     {
         if std::env::current_exe()
             .ok()
-            .and_then(|exe| {
-                exe.parent()
-                    .map(|dir| dir.join(concat!(env!("CARGO_PKG_NAME"), ".portable")))
-            })
-            .is_some_and(|marker| marker.is_file())
+            .is_some_and(|exe| is_portable_windows_exe(&exe, env!("CARGO_PKG_NAME")))
         {
             return false;
         }
@@ -48,9 +58,7 @@ pub fn run() {
         // instead of spawning a duplicate.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.show();
-                let _ = window.set_focus();
+                window_state::focus_window(&window);
             }
         }))
         .plugin(tauri_plugin_dialog::init())
@@ -76,6 +84,16 @@ pub fn run() {
 
             Ok(())
         })
+        .on_page_load(|webview, payload| {
+            static INITIAL_FOCUS: AtomicBool = AtomicBool::new(false);
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
+                && !INITIAL_FOCUS.swap(true, Ordering::SeqCst)
+            {
+                if let Some(window) = webview.app_handle().get_webview_window(webview.label()) {
+                    window_state::focus_window(&window);
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             greet,
             supports_in_app_updates,
@@ -84,18 +102,25 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building Tauri application")
-        .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
+        .run(|app, event| match event {
+            tauri::RunEvent::Ready => {
+                if let Some(window) = app.get_webview_window("main") {
+                    window_state::focus_window(&window);
+                }
+            }
+            tauri::RunEvent::Exit => {
                 if let Some(window) = app.get_webview_window("main") {
                     window_state::update_window_geometry(&window, true);
                 }
             }
+            _ => {}
         });
 }
 
 #[cfg(test)]
 mod tests {
-    use super::greet;
+    use super::{greet, is_portable_windows_exe};
+    use std::path::Path;
 
     #[test]
     fn test_greet_with_name() {
@@ -105,5 +130,22 @@ mod tests {
     #[test]
     fn test_greet_empty() {
         assert_eq!(greet("   "), "Hello from Kumix Tauri!");
+    }
+
+    #[test]
+    fn test_portable_windows_exe_detection() {
+        let pkg = env!("CARGO_PKG_NAME");
+        let portable_exe = Path::new("C:/Downloads/App-0.1.4-windows-x64-portable.exe");
+        assert!(is_portable_windows_exe(portable_exe, pkg));
+
+        let temp_dir = std::env::temp_dir().join(format!("{pkg}-portable-{}", std::process::id()));
+        std::fs::create_dir_all(&temp_dir).unwrap();
+        let marker = temp_dir.join(format!("{pkg}.portable"));
+        std::fs::write(&marker, "").unwrap();
+        assert!(is_portable_windows_exe(&temp_dir.join("App.exe"), pkg));
+        let _ = std::fs::remove_dir_all(&temp_dir);
+
+        let installed_exe = Path::new("C:/Program Files/App/app.exe");
+        assert!(!is_portable_windows_exe(installed_exe, pkg));
     }
 }

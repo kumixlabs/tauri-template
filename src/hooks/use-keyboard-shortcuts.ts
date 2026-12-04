@@ -15,9 +15,17 @@ export function useKeyboardShortcuts() {
 
       if (
         prodDesktop &&
-        (event.key === "F5" ||
+        (event.key === "F3" ||
+          event.key === "F5" ||
           event.key === "F12" ||
-          (mod && !event.altKey && (key === "r" || key === "s" || key === "p" || key === "u")) ||
+          (mod &&
+            !event.altKey &&
+            (key === "f" ||
+              key === "g" ||
+              key === "r" ||
+              key === "s" ||
+              key === "p" ||
+              key === "u")) ||
           (mod && event.shiftKey && !event.altKey && (key === "i" || key === "j")))
       ) {
         event.preventDefault();

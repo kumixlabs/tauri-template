@@ -264,11 +264,15 @@ export function TitleBar() {
                   size="sm"
                   disabled={installing}
                   onClick={() => void handleInstallUpdate()}
-                  className="rounded-full"
+                  className="max-w-36 rounded-full"
                 >
-                  <Sparkles data-icon="inline-start" className="size-3.5" />
-                  <span>{installing ? t("Settings.updating") : t("Header.restartToUpdate")}</span>
-                  {!installing ? <ArrowRight data-icon="inline-end" className="size-3.5" /> : null}
+                  <Sparkles data-icon="inline-start" className="size-3.5 shrink-0" />
+                  <span className="truncate">
+                    {installing ? t("Settings.updating") : t("Header.restartToUpdate")}
+                  </span>
+                  {!installing ? (
+                    <ArrowRight data-icon="inline-end" className="size-3.5 shrink-0" />
+                  ) : null}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -328,22 +332,24 @@ export function TitleBar() {
               >
                 {updatePendingRestart && updateAvailable ? (
                   <ArrowRight className="size-4" />
+                ) : checking || updateProgress ? (
+                  <RefreshCw className="size-4 animate-spin" />
                 ) : updateAvailable && !import.meta.env.DEV ? (
                   <Download className="size-4" />
                 ) : (
-                  <RefreshCw className={`size-4 ${updateBusy ? "animate-spin" : ""}`} />
+                  <RefreshCw className="size-4" />
                 )}
                 <span className="min-w-0 flex-1 truncate">
                   {updatePendingRestart && updateAvailable
                     ? t("Header.restartToUpdate")
-                    : updateAvailable && !import.meta.env.DEV
-                      ? updateError
-                        ? t("Settings.tryAgain")
-                        : t("Settings.downloadTo", { version: updateAvailable })
+                    : updateProgress
+                      ? t("Settings.updating")
                       : checking
                         ? t("Settings.checking")
-                        : updateProgress
-                          ? t("Settings.updating")
+                        : updateAvailable && !import.meta.env.DEV
+                          ? updateError
+                            ? t("Settings.tryAgain")
+                            : t("Settings.downloadTo", { version: updateAvailable })
                           : t("Header.menu.checkUpdates")}
                 </span>
                 {updateAvailable ? (

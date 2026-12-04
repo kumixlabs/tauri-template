@@ -88,15 +88,18 @@ async function main() {
     } finally {
       rl.close();
     }
+    slug = toSlug(slug || appName);
   } else {
-    slug = slug || toSlug(appName);
+    slug = toSlug(slug || appName);
     description =
       description ||
       `${appName} — A lightweight desktop app built with Tauri 2, React, TypeScript, @kumix/ui, and Tailwind CSS.`;
   }
+  if (!slug) throw new Error("A valid alphanumeric package slug is required.");
 
   const cleanRepo = repoUrl.replace(/\/+$/, "").replace(/\.git$/, "");
   const libName = toLibName(slug);
+  const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
     name: string;
   };
@@ -140,15 +143,18 @@ async function main() {
 
   editText("src-tauri/Cargo.toml", (toml) =>
     toml
-      .replace(/^name = ".*"$/m, `name = "${slug}"`)
-      .replace(/^description = ".*"$/m, `description = "${description}"`)
-      .replace(/^repository = ".*"$/m, `repository = "${cleanRepo}"`)
+      .replace(/^name = ".*"$/m, `name = ${JSON.stringify(slug)}`)
+      .replace(/^description = ".*"$/m, `description = ${JSON.stringify(description)}`)
+      .replace(/^repository = ".*"$/m, `repository = ${JSON.stringify(cleanRepo)}`)
       .replace(/(\[lib\][\s\S]*?name = ")([^"]+)(")/m, `$1${libName}$3`),
   );
 
   // Keep Cargo.lock in sync so `cargo check --locked` / `cargo test --locked` pass immediately.
   editText("src-tauri/Cargo.lock", (lock) =>
-    lock.replace(new RegExp(`(\\[\\[package\\]\\]\\r?\\nname = ")${oldPkgName}(")`), `$1${slug}$2`),
+    lock.replace(
+      new RegExp(`(\\[\\[package\\]\\]\\r?\\nname = ")${escapeRegExp(oldPkgName)}(")`),
+      `$1${slug}$2`,
+    ),
   );
   try {
     execFileSync(

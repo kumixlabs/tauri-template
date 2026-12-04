@@ -23,6 +23,7 @@ interface FakeUpdate {
   version: string;
   download: (cb?: (e: DownloadEvent) => void) => Promise<void>;
   install: () => Promise<void>;
+  close?: () => Promise<void>;
 }
 
 let isTauriVal = false;
@@ -55,6 +56,7 @@ function fakeUpdate(version: string, install: FakeUpdate["install"] = async () =
       cb?.({ event: "Progress", data: { chunkLength: 100 } });
     },
     install,
+    close: async () => {},
   } satisfies FakeUpdate;
 }
 

@@ -141,9 +141,10 @@ export function SettingsDialog() {
 function UpdateCheckerRow() {
   const t = useTranslations("Settings");
   const updaterT = useTranslations("Updater");
-  // Local state covers only the manual check; download/install/relaunch go
-  // through the store so background download and this row share one guard.
+  // Local state covers only the manual check and install trigger; download/install
+  // go through the store so background download and this row share one guard.
   const [status, setStatus] = useState<"idle" | "checking" | "latest">("idle");
+  const [installing, setInstalling] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
   const updateAvailable = useStore((s) => s.updateAvailable);
   const updateProgress = useStore((s) => s.updateProgress);
@@ -153,6 +154,16 @@ function UpdateCheckerRow() {
   const checkForUpdates = useStore((s) => s.checkForUpdates);
   const downloadUpdate = useStore((s) => s.downloadUpdate);
   const installUpdate = useStore((s) => s.installUpdate);
+
+  const handleInstallUpdate = async () => {
+    if (installing) return;
+    setInstalling(true);
+    try {
+      await installUpdate();
+    } finally {
+      setInstalling(false);
+    }
+  };
 
   const handleCheckUpdate = async () => {
     setStatus("checking");
@@ -167,7 +178,8 @@ function UpdateCheckerRow() {
     }
   };
 
-  const busy = !!updateProgress;
+  const downloading = !!updateProgress;
+  const busy = installing || downloading;
   const statusText =
     status === "checking"
       ? t("checkingUpdates")
@@ -205,11 +217,25 @@ function UpdateCheckerRow() {
         </div>
       </div>
       <div className="shrink-0">
-        {updateAvailable && !busy && (!import.meta.env.DEV || updatePendingRestart) ? (
+        {updateAvailable && !downloading && (!import.meta.env.DEV || updatePendingRestart) ? (
           updatePendingRestart ? (
-            <Button size="sm" onClick={() => void installUpdate()} className="gap-1.5">
-              {t("restartToUpdate")}
-              <ArrowRight className="size-3.5" />
+            <Button
+              size="sm"
+              disabled={installing}
+              onClick={() => void handleInstallUpdate()}
+              className="gap-1.5"
+            >
+              {installing ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  {t("updating")}
+                </>
+              ) : (
+                <>
+                  {t("restartToUpdate")}
+                  <ArrowRight className="size-3.5" />
+                </>
+              )}
             </Button>
           ) : (
             <Button size="sm" onClick={() => void downloadUpdate()} className="gap-1.5">
