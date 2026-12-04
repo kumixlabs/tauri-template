@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use tauri::WebviewWindow;
 
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ButtonRect {
@@ -502,7 +503,9 @@ mod win32 {
     use tauri::WebviewWindow;
 
     #[derive(Default)]
-    pub struct SnapLayoutState;
+    pub struct SnapLayoutState {
+        _private: (),
+    }
 
     pub fn update_maximize_rect(
         _window: &WebviewWindow,
