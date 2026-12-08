@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.6] - 2026-12-08
+
+### Changed
+
+- Redesigned `SettingsDialog` (`src/components/settings/settings-dialog.tsx`) with unified studio dialog chrome (`w-140`, bordered header with icon, icon-badged `SettingRow` rows with `SectionTitle` headings, `bg-muted/20` footer with ghost Reset button, `sr-only` `DialogDescription`, and destructive update error status styling) and added explicit `border-border` styling to `AboutDialog` (`src/components/settings/about-dialog.tsx`).
+- Updated `@kumix/ui` (`0.9.0`), `@fontsource-variable/geist` (`5.3.1`), `lucide-react` (`1.88.0`), `use-intl` (`4.15.2`), and transitive Rust lock dependencies.
+
 ## [0.1.5] - 2026-12-05
 
 ### Fixed
