@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.7] - 2026-12-13
+
+### Fixed
+
+- Setup leaves project files unchanged when `Cargo.lock` is missing.
+- App names containing quotation marks no longer break the build after setup.
+- Automatic and manual update checks now share one request when they overlap.
+
 ## [0.1.6] - 2026-12-08
 
 ### Changed

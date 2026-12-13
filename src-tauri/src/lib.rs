@@ -5,12 +5,16 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 #[tauri::command]
-fn greet(name: &str) -> String {
+fn greet(app: tauri::AppHandle, name: &str) -> String {
+    greeting(&app.package_info().name, name)
+}
+
+fn greeting(product: &str, name: &str) -> String {
     let trimmed = name.trim();
     if trimmed.is_empty() {
-        "Hello from Kumix Tauri!".to_string()
+        format!("Hello from {product}!")
     } else {
-        format!("Hello, {trimmed}! Welcome to Kumix Tauri.")
+        format!("Hello, {trimmed}! Welcome to {product}.")
     }
 }
 
@@ -119,17 +123,20 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{greet, is_portable_windows_exe};
+    use super::{greeting, is_portable_windows_exe};
     use std::path::Path;
 
     #[test]
     fn test_greet_with_name() {
-        assert_eq!(greet("Kumix"), "Hello, Kumix! Welcome to Kumix Tauri.");
+        assert_eq!(
+            greeting("Kumix Tauri", "Kumix"),
+            "Hello, Kumix! Welcome to Kumix Tauri."
+        );
     }
 
     #[test]
     fn test_greet_empty() {
-        assert_eq!(greet("   "), "Hello from Kumix Tauri!");
+        assert_eq!(greeting("Kumix Tauri", "   "), "Hello from Kumix Tauri!");
     }
 
     #[test]

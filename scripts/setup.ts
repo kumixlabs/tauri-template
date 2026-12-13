@@ -19,17 +19,19 @@ function toLibName(slug: string): string {
   return `${slug.replace(/-/g, "_")}_lib`;
 }
 
+const pending = new Map<string, string>();
+
 function editJson(relPath: string, updater: (data: Record<string, unknown>) => void) {
   const fullPath = resolve(ROOT, relPath);
   const data = JSON.parse(readFileSync(fullPath, "utf8")) as Record<string, unknown>;
   updater(data);
-  writeFileSync(fullPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  pending.set(fullPath, `${JSON.stringify(data, null, 2)}\n`);
 }
 
 function editText(relPath: string, updater: (content: string) => string) {
   const fullPath = resolve(ROOT, relPath);
   const next = updater(readFileSync(fullPath, "utf8"));
-  writeFileSync(fullPath, next, "utf8");
+  pending.set(fullPath, next);
 }
 
 async function main() {
@@ -107,11 +109,6 @@ async function main() {
   const oldPkgName = cargoTomlRaw.match(/^name\s*=\s*"([^"]+)"/m)?.[1] ?? pkg.name;
   const oldLibName =
     cargoTomlRaw.match(/\[lib\][\s\S]*?name\s*=\s*"([^"]+)"/)?.[1] ?? toLibName(oldPkgName);
-  const oldTauri = JSON.parse(readFileSync(resolve(ROOT, "src-tauri/tauri.conf.json"), "utf8")) as {
-    productName: string;
-  };
-  const oldName = oldTauri.productName;
-
   editJson("package.json", (pkg) => {
     pkg.name = slug;
     pkg.description = description;
@@ -144,7 +141,7 @@ async function main() {
   editText("src-tauri/Cargo.toml", (toml) =>
     toml
       .replace(/^name = ".*"$/m, `name = ${JSON.stringify(slug)}`)
-      .replace(/^description = ".*"$/m, `description = ${JSON.stringify(description)}`)
+      .replace(/^description = ".*"$/m, () => `description = ${JSON.stringify(description)}`)
       .replace(/^repository = ".*"$/m, `repository = ${JSON.stringify(cleanRepo)}`)
       .replace(/(\[lib\][\s\S]*?name = ")([^"]+)(")/m, `$1${libName}$3`),
   );
@@ -156,23 +153,15 @@ async function main() {
       `$1${slug}$2`,
     ),
   );
-  try {
-    execFileSync(
-      "cargo",
-      ["metadata", "--manifest-path", "src-tauri/Cargo.toml", "--offline", "--format-version", "1"],
-      { cwd: ROOT, stdio: "ignore" },
-    );
-  } catch {
-    // Offline metadata refresh is best-effort when Rust isn't installed or cached yet.
-  }
-
   editText("src-tauri/src/main.rs", (rs) =>
     rs.replace(`${oldLibName}::run()`, `${libName}::run()`),
   );
 
-  editText("src-tauri/src/lib.rs", (rs) => rs.replaceAll(oldName, appName));
+  const title = appName.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-  editText("index.html", (html) => html.replace(/<title>.*<\/title>/, `<title>${appName}</title>`));
+  editText("index.html", (html) =>
+    html.replace(/<title>.*<\/title>/, () => `<title>${title}</title>`),
+  );
 
   for (const localeFile of ["messages/en.json", "messages/id.json"]) {
     editJson(localeFile, (msg) => {
@@ -183,13 +172,23 @@ async function main() {
     });
   }
 
-  editText("src/lib/tauri.ts", (ts) => ts.replaceAll(oldName, appName));
   editText("src/stores/app-store.ts", (ts) =>
     ts.replace(
       /export const STORAGE_KEY = "[^"]+";/,
       `export const STORAGE_KEY = "${slug}-store";`,
     ),
   );
+
+  for (const [path, content] of pending) writeFileSync(path, content, "utf8");
+  try {
+    execFileSync(
+      "cargo",
+      ["metadata", "--manifest-path", "src-tauri/Cargo.toml", "--offline", "--format-version", "1"],
+      { cwd: ROOT, stdio: "ignore" },
+    );
+  } catch {
+    // Offline metadata refresh is best-effort when Rust isn't installed or cached yet.
+  }
 
   stdout.write(`\nConfigured "${appName}" (${slug}, ${identifier}).\n`);
   stdout.write("Next steps:\n");

@@ -116,6 +116,15 @@ describe("app-store updater invariants", () => {
     expect(merge(invalidNotified, useStore.getState()).lastNotifiedVersion).toBeNull();
   });
 
+  it("shares concurrent update checks", async () => {
+    isTauriVal = true;
+    const check = mock(async () => fakeUpdate("0.2.0"));
+    checkImpl = check;
+    const checkForUpdates = useStore.getState().checkForUpdates;
+    expect(await Promise.all([checkForUpdates(), checkForUpdates()])).toEqual([true, true]);
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+
   it("does nothing outside Tauri", async () => {
     expect(await useStore.getState().checkForUpdates()).toBe(false);
     await useStore.getState().downloadUpdate();

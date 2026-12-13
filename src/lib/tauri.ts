@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 
+import messages from "../../messages/en.json";
+
 /** True inside the Tauri webview; false in a plain browser (`bun run dev`). */
 export const isTauri = (): boolean =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -30,7 +32,7 @@ export async function pickFolder(): Promise<string | null> {
 export async function greet(name: string): Promise<string> {
   if (!isTauri()) {
     const trimmed = name.trim();
-    return trimmed ? `Hello, ${trimmed}! (Browser preview)` : "Hello from Kumix Tauri!";
+    return trimmed ? `Hello, ${trimmed}! (Browser preview)` : `Hello from ${messages.App.name}!`;
   }
   return invoke<string>("greet", { name });
 }
