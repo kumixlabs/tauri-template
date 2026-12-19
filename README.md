@@ -24,7 +24,7 @@ A production-ready desktop application template built with **Tauri 2**, **React 
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) 1.4+
+- [Bun](https://bun.sh/) 1.5.0 or higher
 - [Rust](https://rustup.rs/) (stable toolchain)
 - [Tauri v2 Prerequisites](https://v2.tauri.app/start/prerequisites/)
 

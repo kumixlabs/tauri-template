@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { isValidTheme } from "@/hooks/use-theme";
-import { isTauri, supportsInAppUpdates } from "@/lib/tauri";
+import { isDevBuild, isTauri, supportsInAppUpdates } from "@/lib/tauri";
 import type { AppSettings, Locale } from "@/types";
 
 export const STORAGE_KEY = "kumix-tauri-store";
@@ -71,7 +71,7 @@ function formatError(err: unknown): string {
 }
 
 async function ensureDownloaded(set: (partial: Partial<AppState>) => void): Promise<Update | null> {
-  if (import.meta.env.DEV) return null;
+  if (isDevBuild) return null;
   if (!(await useStore.getState().checkForUpdates())) return null;
   const update = stagedUpdate;
   if (!update) return null;
@@ -114,7 +114,7 @@ export const useStore = create<AppState>()(
 
       checkForUpdates: () => {
         checking ??= (async () => {
-          if (!isTauri() || (!import.meta.env.DEV && !(await supportsInAppUpdates()))) {
+          if (!isTauri() || (!isDevBuild && !(await supportsInAppUpdates()))) {
             set({ updateUnsupported: true, updateError: null });
             return false;
           }
@@ -126,7 +126,7 @@ export const useStore = create<AppState>()(
             set({ updateAvailable: null, updatePendingRestart: false, updateUnsupported: false });
             return false;
           }
-          if (import.meta.env.DEV) {
+          if (isDevBuild) {
             // A dev build can inspect available releases without staging an installer.
             await update.close?.().catch(() => {});
           } else {
@@ -141,7 +141,7 @@ export const useStore = create<AppState>()(
       },
 
       downloadUpdate: async () => {
-        if (!isTauri() || import.meta.env.DEV || updaterInFlight) return;
+        if (!isTauri() || isDevBuild || updaterInFlight) return;
         updaterInFlight = true;
         try {
           if (!(await supportsInAppUpdates())) {
@@ -159,7 +159,7 @@ export const useStore = create<AppState>()(
       },
 
       installUpdate: async () => {
-        if (!isTauri() || import.meta.env.DEV || updaterInFlight) return;
+        if (!isTauri() || isDevBuild || updaterInFlight) return;
         updaterInFlight = true;
         try {
           set({ updateError: null });

@@ -3,6 +3,8 @@ import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialo
 
 import messages from "../../messages/en.json";
 
+export const isDevBuild = import.meta.env.DEV;
+
 /** True inside the Tauri webview; false in a plain browser (`bun run dev`). */
 export const isTauri = (): boolean =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
