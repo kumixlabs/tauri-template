@@ -1,3 +1,4 @@
+mod cache;
 mod snap_layout;
 mod window_state;
 
@@ -100,6 +101,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             greet,
+            cache::cache_size,
+            cache::clear_cache,
             supports_in_app_updates,
             snap_layout::set_maximize_button_rect,
             window_state::reset_window_state,

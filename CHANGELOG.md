@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.8] - 2026-12-28
+
+### Added
+
+- Windows Settings now shows the estimated WebView2 disk cache size and offers **Clear cache** below the update button. Clearing requires confirmation and preserves cookies, local storage, and sign-in data.
+
+### Changed
+
+- Raised the minimum Bun version to 1.5.0. CI and release builds use the version in `package.json`.
+- Updated frontend dependencies, including `@kumix/ui` 0.11.0 and Geist 6.0.1, and refreshed Rust dependencies.
+
+### Fixed
+
+- Updater tests now exercise the packaged app behavior under Bun 1.5.0.
+
 ## [0.1.7] - 2026-12-13
 
 ### Fixed

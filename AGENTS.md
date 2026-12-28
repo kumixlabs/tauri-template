@@ -44,6 +44,7 @@
 - **Typed IPC (`src/lib/tauri.ts`)**:
   - Wrap all `invoke(...)` and native dialog calls in one typed module; components never call `invoke` directly. The base names it `src/lib/tauri.ts`; products with many commands may name it `src/lib/commands.ts` (kumix-studio) or `src/lib/tauri-api.ts` (lightread) — pick one per app and keep every call site on it.
 - **Rust Backend (`src-tauri/src/`)**:
+  - `cache.rs` (Windows): `cache_size` estimates the default WebView2 disk cache. Hide the Settings action when the estimate is unavailable. After confirmation, `clear_cache` verifies the active profile and requests only `COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE`. Never accept paths or deletion flags from the frontend, delete profile files directly, or clear all browsing data.
   - `lib.rs`: Tauri builder, `tauri_plugin_single_instance` (second launch focuses `"main"` window), `tauri_plugin_dialog`, `tauri_plugin_process`, `tauri_plugin_updater`, window lifecycle hooks, and `invoke_handler`.
   - `snap_layout.rs`: Windows 11 Snap Layouts `HTMAXBUTTON` child overlay (`WS_EX_NOREDIRECTIONBITMAP`) + parent subclass synced to the custom maximize button rect (`set_maximize_button_rect`, no-op on non-Windows).
   - `window_state.rs`: Window geometry tracking (`window-state.json` under OS config dir `<pkg-name>/window-state.json`), debounced save on resize/move, flush on close/exit, `work_area`-clamped restore with primary-monitor fallback, and `reset_window_state`.

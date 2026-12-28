@@ -18,6 +18,7 @@ A production-ready desktop application template built with **Tauri 2**, **React 
   - **Multi-language (i18n)** via `use-intl` (`messages/en.json`, `messages/id.json`) with OS locale auto-detection, `<html lang>` sync, and key/ICU parity tests (`src/lib/locale-parity.test.ts`).
   - **Zustand Store (`src/stores/app-store.ts`)** with persisted settings, validated deep-merge migration safety, one-time post-update toast (`lastNotifiedVersion`), and Windows-safe background auto-download updater (`check()` → background `download()` → manual user click on **Restart to update** in Title Bar → `install()` → `relaunch()`).
   - **Settings & About Dialogs** (`src/components/settings/{settings,about}-dialog.tsx`) with Language (`English` / `Indonesia`), Appearance, Application & Updates, About metadata (`__APP_VERSION_DATE__`), and Reset to defaults.
+  - **Clear cache (Windows)** — In Settings, under Application & Updates, check the estimated cache size and confirm **Clear cache** to remove cached images and files. Cookies, sign-in data, and preferences are not cleared. The option appears only when the app can measure its WebView2 disk cache.
 - **Tooling & CI/CD**
   - **Biome** (`@kumix/biome-config/base`), **Bun** test runner (including locale parity & manifest version sync tests), and **Cargo** tests.
   - GitHub Actions workflows for PR/main checks (`.github/workflows/lint.yml`) and multi-platform signed releases (`.github/workflows/release.yml` for Windows NSIS + portable `.exe`, macOS arm64 + x86_64 `.dmg`, Linux `.AppImage` + `.deb`).
